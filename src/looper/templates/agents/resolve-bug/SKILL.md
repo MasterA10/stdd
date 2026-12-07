@@ -55,6 +55,12 @@ de agentes.
 1. Faça uma triagem curta: reproduza ou confirme o sintoma, leia o contexto do Draw
    relacionado (`looper draw context`) e localize arquivos e símbolos reais. Se o
    pedido for vago, registre o que foi observado e a pré-condição ausente.
+   Quando o sintoma, a stack trace, as mensagens de erro ou o histórico apontarem
+   para uma possível incompatibilidade, confira as versões declaradas e resolvidas
+   de pacotes, frameworks, linguagem e runtime nos manifestos, lockfiles e
+   configurações pertinentes. Compare requisitos e recursos mínimos com fontes
+   oficiais; considere essa incompatibilidade como causa somente quando houver
+   evidências que a sustentem.
 2. Crie um caminho único e exclusivo para o relatório temporário, por exemplo
    `.looper/runs/<run-id>/resolve-bug-report.md`, e passe esse caminho no prompt.
    O prompt único deve declarar expressamente que o subagente é terminal e não

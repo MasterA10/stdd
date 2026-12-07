@@ -25,6 +25,10 @@ def test_init_is_idempotent_and_installs_codex_agents(tmp_path: Path, monkeypatc
     assert second.exit_code == 0
     assert (tmp_path / ".looper/config.yaml").exists()
     assert (tmp_path / ".agents/skills/test-application/SKILL.md").exists()
+    assert (tmp_path / ".agents/skills/playwright-human-cursor/SKILL.md").exists()
+    cursor_skill = (tmp_path / ".agents/skills/playwright-human-cursor/SKILL.md").read_text(encoding="utf-8")
+    assert "page.mouse.move(x, y, { steps: 1 })" in cursor_skill
+    assert "moveAndClick" in cursor_skill
     assert (tmp_path / ".agents/conventions/README.md").exists()
     assert sorted(path.name for path in (tmp_path / ".agents/conventions").glob("*.md")) == ["README.md"]
     conventions = (tmp_path / ".agents/conventions/README.md").read_text(encoding="utf-8")
@@ -33,12 +37,15 @@ def test_init_is_idempotent_and_installs_codex_agents(tmp_path: Path, monkeypatc
     assert "regras de negócio" in conventions
     agents = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
     assert "somente para visão geral, operação, escopo e rastreabilidade" in agents
+    assert "Antes de adicionar ou atualizar uma biblioteca" in agents
+    assert "fontes oficiais" in agents
     assert "registre o contrato no `AGENTS.md`" not in agents
     assert not (tmp_path / ".agents/skills/create-tests-backlog").exists()
     assert not (tmp_path / ".agents/skills/e2e-tester").exists()
     assert not (tmp_path / ".agents/skills/feature").exists()
     assert not (tmp_path / ".agents/skills/implement-backlog").exists()
     assert (tmp_path / ".agents/skills/implement-frontend/SKILL.md").exists()
+    assert (tmp_path / ".agents/skills/prototype/SKILL.md").exists()
     assert (tmp_path / ".agents/skills/implement-backend/SKILL.md").exists()
     assert (tmp_path / ".agents/skills/setup/SKILL.md").exists()
     assert (tmp_path / ".agents/skills/static-analysis/SKILL.md").exists()
@@ -49,6 +56,11 @@ def test_init_is_idempotent_and_installs_codex_agents(tmp_path: Path, monkeypatc
     assert (tmp_path / ".agents/skills/draw-improve/SKILL.md").exists()
     assert (tmp_path / ".agents/skills/draw-interaction/SKILL.md").exists()
     assert (tmp_path / ".agents/skills/implement-change/SKILL.md").exists()
+    prototype = (tmp_path / ".agents/skills/prototype/SKILL.md").read_text(encoding="utf-8").lower()
+    assert "protótipos" in prototype or "prototype" in prototype
+    assert "get_mock_fake" in prototype
+    assert "one project json mock file" in prototype
+    assert "does not use looper backlog or implementation loops" in prototype
     planned_level_two = (tmp_path / ".agents/skills/draw-system-level-2/SKILL.md").read_text(encoding="utf-8").lower()
     planned_level_three = (tmp_path / ".agents/skills/draw-system-level-3/SKILL.md").read_text(encoding="utf-8").lower()
     assert "subfluxo pode ser gerado sem código" in planned_level_two
@@ -62,6 +74,7 @@ def test_init_is_idempotent_and_installs_codex_agents(tmp_path: Path, monkeypatc
     assert (tmp_path / "AGENTS.md").exists()
     assert "looper test" in (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
     assert "$system-design" in (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
+    assert "$playwright-human-cursor" in (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
     assert "escala tipográfica centralizada" in (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
     assert "tokens globais semânticos" in (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
     assert "Modularidade de frontend" in (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
@@ -588,6 +601,9 @@ def test_init_documents_tui_as_default_with_final_artifact_boundary(tmp_path: Pa
     assert "resolve-bug-report.md" in resolve_bug
     assert 'rm -f -- "$report_file"' in resolve_bug
     assert "Nunca leia `herdr agent read`" in resolve_bug
+    assert "possível incompatibilidade" in resolve_bug
+    assert "manifestos, lockfiles" in resolve_bug
+    assert "evidências que a sustentem" in resolve_bug
 
 
 def test_agents_are_loaded_from_markdown_templates():
@@ -609,6 +625,9 @@ def test_agents_are_loaded_from_markdown_templates():
         "implement-backend",
         "implement-frontend",
         "implement-change",
+        "preview-front-end",
+        "prototype",
+        "playwright-human-cursor",
         "resolve-bug",
         "playwright-testing",
         "mock-server",
@@ -713,7 +732,7 @@ def test_resolve_bug_skill_requires_end_to_end_report_contract():
     """Exige investigação observável e relatório temporário após a correção.
     Confirma subagente no Herdr, stack trace, níveis de log e limpeza do relatório.
     """
-    content = Path("src/looper/templates/agents/resolve-bug/SKILL.md").read_text(encoding="utf-8")
+    content = " ".join(Path("src/looper/templates/agents/resolve-bug/SKILL.md").read_text(encoding="utf-8").lower().split())
     for required in (
         "herdr",
         "stack trace",
@@ -722,11 +741,15 @@ def test_resolve_bug_skill_requires_end_to_end_report_contract():
         "pesquisa, investiga, reproduz, corrige e testa",
         "relatório Markdown temporário",
         "resolve-bug-report.md",
+        "possível incompatibilidade",
+        "manifestos, lockfiles",
+        "fontes oficiais",
+        "evidências que a sustentem",
         "rm -f -- \"$report_file\"",
-        "Nunca leia `herdr agent read`",
+        "nunca leia `herdr agent read`",
         "--type bug",
     ):
-        assert required in content
+        assert required.lower() in content
 
 
 def test_resolve_bug_skill_forbids_nested_subagents_and_keeps_installed_copy_in_sync():
@@ -1355,7 +1378,7 @@ def test_readme_documents_remote_install_and_interactive_integrations():
     """
     readme = Path("README.md").read_text(encoding="utf-8")
 
-    assert "uv tool install --force --refresh looper --from git+https://github.com/MasterA10/looper.git@main" in readme
+    assert "uv tool install --force --refresh looper --from git+https://github.com/MasterA10/stdd.git@main" in readme
     assert "--all-integrations" in readme
     assert ".agents/skills/" in readme
     assert ".claude/skills/" in readme
@@ -1371,7 +1394,7 @@ def test_readme_documents_codex_skill_invocation():
     """
     readme = Path("README.md").read_text(encoding="utf-8")
 
-    for command in ("$setup", "$test-application", "$draw-feature", "$draw-improve", "$draw-interaction", "$draw-system-level-1", "$draw-system-level-2", "$draw-system-level-3", "$static-analysis", "$implement-frontend", "$implement-backend"):
+    for command in ("$setup", "$test-application", "$draw-feature", "$draw-improve", "$draw-interaction", "$draw-system-level-1", "$draw-system-level-2", "$draw-system-level-3", "$static-analysis", "$implement-frontend", "$implement-backend", "$prototype"):
         assert command in readme
     assert ".agents/skills/<skill>/SKILL.md" in readme
 

@@ -12,11 +12,25 @@ from typer.testing import CliRunner
 
 from looper.cli import app
 from looper.contract import check_contract
-from looper.core import get_workspace_snapshot, is_rework_diff, run_tests
+from looper.core import get_workspace_files, is_rework_diff, run_tests
 from looper.setup import detect_stack
 
 
 runner = CliRunner()
+
+
+def _commit_files(root: Path, *paths: str) -> None:
+    """Cria um HEAD de teste para medir alterações em relação ao último commit.
+    Prepara os arquivos e define a identidade local do commit sem depender do ambiente.
+    """
+    subprocess.run(["git", "init"], cwd=root, capture_output=True, check=True)
+    subprocess.run(["git", "add", "--", *paths], cwd=root, capture_output=True, check=True)
+    subprocess.run(
+        ["git", "-c", "user.name=Looper tests", "-c", "user.email=looper-tests@example.test", "commit", "-m", "baseline"],
+        cwd=root,
+        capture_output=True,
+        check=True,
+    )
 
 
 def test_test_command_returns_execution_report(tmp_path: Path, monkeypatch):
@@ -56,6 +70,32 @@ def test_init_can_install_skills_for_all_supported_agents(tmp_path: Path):
     assert (tmp_path / ".agents/skills/backend-developer/backend-logging/SKILL.md").exists()
     assert (tmp_path / ".agents/skills/backend-developer/backend-database-persistence/SKILL.md").exists()
     assert (tmp_path / ".agents/skills/backend-developer/backend-auth-security/SKILL.md").exists()
+
+
+def test_init_installs_missing_and_refreshes_visual_skills(tmp_path: Path):
+    """Instala e atualiza as skills visuais pelo comando público looper init.
+    Confere projeto novo e restaura uma skill removida e outra desatualizada no init seguinte.
+    """
+    project = tmp_path / "project"
+    result = runner.invoke(app, ["init", str(project), "--no-web"])
+    preview_template = Path("src/looper/templates/agents/preview-front-end/SKILL.md")
+    frontend_template = Path("src/looper/templates/agents/implement-frontend/SKILL.md")
+    preview_skill = project / ".agents/skills/preview-front-end/SKILL.md"
+    frontend_skill = project / ".agents/skills/implement-frontend/SKILL.md"
+
+    assert result.exit_code == 0
+    assert preview_skill.read_text(encoding="utf-8") == preview_template.read_text(encoding="utf-8")
+    assert frontend_skill.read_text(encoding="utf-8") == frontend_template.read_text(encoding="utf-8")
+    assert "Validação visual adversarial com subagente" in preview_skill.read_text(encoding="utf-8")
+    assert "Revisor visual independente opcional" in frontend_skill.read_text(encoding="utf-8")
+
+    shutil.rmtree(preview_skill.parent)
+    frontend_skill.write_text("instruções antigas", encoding="utf-8")
+    updated = runner.invoke(app, ["init", str(project), "--no-web"])
+
+    assert updated.exit_code == 0
+    assert preview_skill.read_text(encoding="utf-8") == preview_template.read_text(encoding="utf-8")
+    assert frontend_skill.read_text(encoding="utf-8") == frontend_template.read_text(encoding="utf-8")
 
 
 def test_init_installs_subagents_skill_for_codex(tmp_path: Path):
@@ -776,9 +816,9 @@ def test_contract_allows_production_function_without_docstring(tmp_path: Path):
     assert check_contract(tmp_path) == []
 
 
-def test_log_command_creates_incremental_summary_and_snapshot_in_date_subfolder(tmp_path: Path, monkeypatch):
-    """Registra alteração na subpasta diária com summary e snapshot acumulativos.
-    Invoca looper log e confirma a presença de somente um arquivo de cada tipo.
+def test_log_command_creates_summary_and_count_snapshot_in_date_subfolder(tmp_path: Path, monkeypatch):
+    """Registra resumo e contagens sem persistir o conteúdo da codebase.
+    Invoca looper log e confirma a presença de um summary e um snapshot de métricas/Draws.
     """
     monkeypatch.chdir(tmp_path)
     runner.invoke(app, ["init"])
@@ -801,9 +841,35 @@ def test_log_command_creates_incremental_summary_and_snapshot_in_date_subfolder(
     assert "teste" in log_data["runs"][0]["work_types"]
     snapshot_data = json.loads(snapshot_files[0].read_text(encoding="utf-8"))
     assert snapshot_data["runs"][0]["run_id"] == log_data["runs"][0]["run_id"]
-    assert isinstance(snapshot_data["workspace_snapshot"], dict)
+    assert "workspace_snapshot" not in snapshot_data
+    assert snapshot_data["runs"][0]["files"] == []
+    assert log_data["runs"][0]["diff_stats"]["comparison_base"] == "empty"
     assert not (tmp_path / ".looper/latest_snapshot.json").exists()
     assert not (tmp_path / ".looper/runs/data/latest_snapshot.json").exists()
+
+
+def test_log_counts_uncommitted_git_files_against_empty_base(tmp_path: Path, monkeypatch):
+    """Conta o conteúdo atual de arquivos em um repositório ainda sem commit.
+    Inclui alterações depois do stage e compara a árvore inteira com uma base vazia.
+    """
+    monkeypatch.chdir(tmp_path)
+    runner.invoke(app, ["init"])
+    source = tmp_path / "unborn.py"
+    source.write_text("first = 1\n", encoding="utf-8")
+    subprocess.run(["git", "init"], cwd=tmp_path, capture_output=True, check=True)
+    subprocess.run(["git", "add", "--", "unborn.py"], cwd=tmp_path, capture_output=True, check=True)
+    source.write_text("first = 1\nsecond = 2\nthird = 3\n", encoding="utf-8")
+
+    result = runner.invoke(app, ["log", "Conta antes do primeiro commit", "-i"])
+
+    assert result.exit_code == 0
+    day_folder = next(path for path in (tmp_path / ".looper/runs").iterdir() if path.is_dir() and path.name != "data")
+    snapshot = json.loads(next(day_folder.glob("*_snapshot.json")).read_text(encoding="utf-8"))
+    summary = json.loads(next(day_folder.glob("*_summary.json")).read_text(encoding="utf-8"))
+    run = snapshot["runs"][-1]
+    assert summary["runs"][-1]["diff_stats"]["comparison_base"] == "empty"
+    assert summary["runs"][-1]["diff_stats"]["lines_added"] == 3
+    assert run["files"] == [{"path": "unborn.py", "lines_added": 3, "lines_deleted": 0}]
 
 
 def test_log_refreshes_convention_catalog_in_agents_file(tmp_path: Path, monkeypatch):
@@ -841,9 +907,9 @@ def test_log_ignores_invalid_utf8_appledouble_snapshot(tmp_path: Path, monkeypat
     assert "Registro gravado em" in second.stdout
 
 
-def test_workspace_snapshot_excludes_looper_draw_and_run_json_documents(tmp_path: Path):
-    """Exclui JSONs operacionais dos desenhos e das execuções.
-    Mantém arquivos de código do projeto disponíveis para o diff incremental.
+def test_workspace_file_list_excludes_looper_draw_and_run_json_documents(tmp_path: Path):
+    """Lista arquivos para análise sem ler conteúdo nem incluir estado operacional.
+    Mantém fontes da aplicação disponíveis para análise estática.
     """
     (tmp_path / ".looper/draws").mkdir(parents=True)
     (tmp_path / ".looper/runs/2026-08-03").mkdir(parents=True)
@@ -852,13 +918,13 @@ def test_workspace_snapshot_excludes_looper_draw_and_run_json_documents(tmp_path
     source = tmp_path / "feature.py"
     source.write_text("value = 1\n", encoding="utf-8")
 
-    snapshot = get_workspace_snapshot(tmp_path)
+    files = get_workspace_files(tmp_path)
 
-    assert "feature.py" in snapshot
-    assert all(not path.startswith(".looper/") for path in snapshot)
+    assert "feature.py" in files
+    assert all(not path.startswith(".looper/") for path in files)
 
 
-def test_workspace_snapshot_respects_gitignore_exceptions_in_git_checkout(tmp_path: Path):
+def test_workspace_file_list_respects_gitignore_exceptions_in_git_checkout(tmp_path: Path):
     """Mantém arquivos liberados por exceções após um padrão global ``*``.
     Verifica o comportamento usando as entradas, fixtures e asserções específicas do cenário.
     """
@@ -878,22 +944,21 @@ def test_workspace_snapshot_respects_gitignore_exceptions_in_git_checkout(tmp_pa
     plugin_file.write_text("<?php\nreturn true;\n", encoding="utf-8")
     (tmp_path / "outside.php").write_text("<?php\nreturn false;\n", encoding="utf-8")
 
-    snapshot = get_workspace_snapshot(tmp_path)
+    files = get_workspace_files(tmp_path)
 
-    assert "wp-content/plugins/example/example.php" in snapshot
-    assert "outside.php" not in snapshot
+    assert "wp-content/plugins/example/example.php" in files
+    assert "outside.php" not in files
 
 
-def test_runs_apply_current_gitignore_to_previous_snapshot_in_real_time(tmp_path: Path, monkeypatch):
-    """Não transforma mudanças no gitignore em falso delete ou falso restore.
-    Verifica o comportamento usando as entradas, fixtures e asserções específicas do cenário.
+def test_code_counts_apply_current_gitignore_against_head(tmp_path: Path, monkeypatch):
+    """Aplica o gitignore atual às contagens numéricas em relação ao HEAD.
+    Ignora caminho rastreado durante a medição e volta a contar quando a regra sai.
     """
     monkeypatch.chdir(tmp_path)
     runner.invoke(app, ["init"])
     tracked = tmp_path / "temporary.py"
     tracked.write_text("value = 1\n", encoding="utf-8")
-    first = runner.invoke(app, ["log", "Registra arquivo", "-i"])
-    assert first.exit_code == 0
+    _commit_files(tmp_path, "temporary.py")
 
     gitignore = tmp_path / ".gitignore"
     gitignore.write_text(gitignore.read_text(encoding="utf-8") + "\ntemporary.py\n", encoding="utf-8")
@@ -901,15 +966,16 @@ def test_runs_apply_current_gitignore_to_previous_snapshot_in_real_time(tmp_path
     second = runner.invoke(app, ["log", "Passa a ignorar arquivo", "-i"])
     assert second.exit_code == 0
     day_folder = next(path for path in (tmp_path / ".looper/runs").iterdir() if path.is_dir() and path.name != "data")
-    snapshot = json.loads((day_folder / f"{day_folder.name}_snapshot.json").read_text(encoding="utf-8"))
-    assert all(file["path"] != "temporary.py" for file in snapshot["runs"][-1]["files"])
+    summary = json.loads((day_folder / f"{day_folder.name}_summary.json").read_text(encoding="utf-8"))
+    assert summary["runs"][-1]["diff_stats"]["files_changed"] == 0
 
     gitignore.write_text(gitignore.read_text(encoding="utf-8").replace("\ntemporary.py\n", "\n"), encoding="utf-8")
     tracked.write_text("value = 3\n", encoding="utf-8")
     third = runner.invoke(app, ["log", "Volta a observar arquivo", "-i"])
     assert third.exit_code == 0
-    snapshot = json.loads((day_folder / f"{day_folder.name}_snapshot.json").read_text(encoding="utf-8"))
-    assert any(file["path"] == "temporary.py" for file in snapshot["runs"][-1]["files"])
+    summary = json.loads((day_folder / f"{day_folder.name}_summary.json").read_text(encoding="utf-8"))
+    assert summary["runs"][-1]["diff_stats"]["lines_added"] == 1
+    assert summary["runs"][-1]["diff_stats"]["lines_deleted"] == 1
 
 
 def test_log_accumulates_runs_in_one_summary_and_snapshot_per_day(tmp_path: Path, monkeypatch):
@@ -970,14 +1036,15 @@ def test_log_migrates_legacy_daily_documents_before_appending(tmp_path: Path, mo
     assert [run["run_id"] for run in snapshot["runs"]] == ["legacy-snapshot", snapshot["runs"][-1]["run_id"]]
 
 
-def test_log_marks_large_incremental_change_as_refactor(tmp_path: Path, monkeypatch):
-    """Classifica uma alteração incremental grande como refactor automaticamente.
-    Registra um baseline e depois substitui muitas linhas para validar o work_type adicional.
+def test_log_marks_large_change_from_head_as_refactor(tmp_path: Path, monkeypatch):
+    """Classifica uma alteração ampla em relação a HEAD como refactor.
+    Compara um arquivo commitado com sua versão modificada, sem checkpoint de código.
     """
     monkeypatch.chdir(tmp_path)
     runner.invoke(app, ["init"])
     source = tmp_path / "large.py"
     source.write_text("\n".join(f"value_{index} = {index}" for index in range(520)) + "\n")
+    _commit_files(tmp_path, "large.py")
     baseline = runner.invoke(app, ["log", "Registra baseline", "-i"])
     source.write_text("\n".join(f"value_{index} = {index + 1}" for index in range(520)) + "\n")
 
@@ -1001,15 +1068,15 @@ def test_log_does_not_classify_medium_replacement_as_refactor():
 
 
 def test_log_command_respects_custom_tracked_extensions(tmp_path: Path, monkeypatch):
-    """Respeita as extensões rastreadas customizadas no arquivo .looper/config.json.
-    Adiciona .md às extensões rastreadas, modifica um arquivo markdown e valida no snapshot.
+    """Respeita as extensões de arquivo configuradas para contar alterações.
+    Adiciona .md à configuração e valida as métricas por arquivo no registro.
     """
     monkeypatch.chdir(tmp_path)
     runner.invoke(app, ["init"])
-    config_path = tmp_path / ".looper/config.json"
-    config = json.loads(config_path.read_text(encoding="utf-8"))
+    config_path = tmp_path / ".looper/config.yaml"
+    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     config["tracked_extensions"] = [".py", ".md"]
-    config_path.write_text(json.dumps(config), encoding="utf-8")
+    config_path.write_text(yaml.safe_dump(config, allow_unicode=True, sort_keys=False), encoding="utf-8")
 
     doc_file = tmp_path / "doc.md"
     doc_file.write_text("# Especificação\nLinha 1\n")
@@ -1024,14 +1091,15 @@ def test_log_command_respects_custom_tracked_extensions(tmp_path: Path, monkeypa
     assert "doc.md" in modified_paths
 
 
-def test_log_snapshot_keeps_file_counts_without_unified_diff(tmp_path: Path, monkeypatch):
-    """Mantém arquivo e contagens, mas não persiste o patch textual.
-    Cria um baseline, modifica uma linha e verifica o resumo persistido.
+def test_log_keeps_counts_without_code_snapshot_or_unified_diff(tmp_path: Path, monkeypatch):
+    """Mantém contagens numéricas sem persistir conteúdo ou patch de código.
+    Compara uma alteração commitada e confirma o summary e as métricas por arquivo.
     """
     monkeypatch.chdir(tmp_path)
     runner.invoke(app, ["init"])
     source = tmp_path / "example.py"
     source.write_text("def answer():\n    return 1\n")
+    _commit_files(tmp_path, "example.py")
     runner.invoke(app, ["log", "Baseline da resposta", "-i"])
 
     source.write_text("def answer():\n    return 2\n")
@@ -1047,11 +1115,20 @@ def test_log_snapshot_keeps_file_counts_without_unified_diff(tmp_path: Path, mon
     assert changed_file["lines_added"] == 1
     assert changed_file["lines_deleted"] == 1
     assert "diff" not in changed_file
+    assert "workspace_snapshot" not in snapshot_data
+    assert all(set(item) == {"path", "lines_added", "lines_deleted"} for item in snapshot_data["runs"][-1]["files"])
+
+    repeated = runner.invoke(app, ["log", "Registra novamente antes do commit", "-i"])
+    assert repeated.exit_code == 0
+    summary = json.loads(next(day_folder.glob("*_summary.json")).read_text(encoding="utf-8"))
+    assert summary["runs"][-1]["diff_stats"]["comparison_base"] == "HEAD"
+    assert summary["runs"][-1]["diff_stats"]["lines_added"] == 1
+    assert summary["runs"][-1]["diff_stats"]["lines_deleted"] == 1
 
 
-def test_init_removes_persisted_diffs_and_preserves_counts(tmp_path: Path, monkeypatch):
-    """Sanitiza logs antigos durante init sem perder métricas por arquivo.
-    Simula execuções com diffs salvos e valida remoção após init --no-web.
+def test_init_removes_persisted_code_and_patches_but_preserves_counts(tmp_path: Path, monkeypatch):
+    """Remove snapshots e patches antigos durante init sem perder contagens.
+    Simula conteúdo de código legado e Draws, garantindo que só o primeiro seja descartado.
     """
     monkeypatch.chdir(tmp_path)
     runs = tmp_path / ".looper/runs/2026-09-05"
@@ -1059,7 +1136,7 @@ def test_init_removes_persisted_diffs_and_preserves_counts(tmp_path: Path, monke
     summary = runs / "2026-09-05_summary.json"
     summary.write_text(json.dumps({"runs": [{"diff_stats": {"lines_added": 4, "lines_deleted": 2}, "diff": "patch"}]}), encoding="utf-8")
     snapshot = runs / "2026-09-05_snapshot.json"
-    snapshot.write_text(json.dumps({"runs": [{"files": [{"path": "app.py", "lines_added": 4, "lines_deleted": 2, "diff": "patch"}]}], "workspace_snapshot": {}}), encoding="utf-8")
+    snapshot.write_text(json.dumps({"runs": [{"files": [{"path": "app.py", "lines_added": 4, "lines_deleted": 2, "diff": "patch"}]}], "workspace_snapshot": {"app.py": ["secret source line"]}, "draws_snapshot": {".looper/draws/example.json": ["draw"]}}), encoding="utf-8")
 
     result = runner.invoke(app, ["init", "--no-web"])
 
@@ -1067,17 +1144,20 @@ def test_init_removes_persisted_diffs_and_preserves_counts(tmp_path: Path, monke
     assert "diff" not in json.loads(summary.read_text(encoding="utf-8"))["runs"][0]
     file_record = json.loads(snapshot.read_text(encoding="utf-8"))["runs"][0]["files"][0]
     assert file_record == {"path": "app.py", "lines_added": 4, "lines_deleted": 2}
+    saved_snapshot = json.loads(snapshot.read_text(encoding="utf-8"))
+    assert "workspace_snapshot" not in saved_snapshot
+    assert saved_snapshot["draws_snapshot"] == {".looper/draws/example.json": ["draw"]}
 
 
 def test_log_snapshot_keeps_counts_for_created_and_deleted_files(tmp_path: Path, monkeypatch):
-    """Representa criação e remoção com caminho e contagens, sem patch textual.
-    Registra um baseline e depois troca dois arquivos.
+    """Representa criação e remoção com caminho e contagens sem snapshot de conteúdo.
+    Commit a base, depois remove um arquivo e cria outro.
     """
     monkeypatch.chdir(tmp_path)
     runner.invoke(app, ["init"])
     deleted = tmp_path / "deleted.py"
     deleted.write_text("return_value = 1\n")
-    runner.invoke(app, ["log", "Baseline dos arquivos", "-i"])
+    _commit_files(tmp_path, "deleted.py")
 
     deleted.unlink()
     created = tmp_path / "created.py"
@@ -1182,7 +1262,7 @@ def test_init_configures_all_backlog_options_via_cli(tmp_path: Path):
         ],
     )
     assert result.exit_code == 0
-    config = json.loads((tmp_path / ".looper/config.json").read_text(encoding="utf-8"))["backlog"]
+    config = yaml.safe_load((tmp_path / ".looper/config.yaml").read_text(encoding="utf-8"))["backlog"]
     assert config["development_mode"] == "separated"
     assert config["verification_interval"] == 4
     assert config["task_batch_size"] == 3

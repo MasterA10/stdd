@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "date": "2026-12-07",
+  "runs": [
+    {
+      "run_id": "0987e79ef41e40068f8398a8108a1813",
+      "timestamp": "2026-12-07T17:00:03.283849+00:00",
+      "description": "Adiciona skill de prévia visual para interfaces",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": true,
+        "lines_added": 16,
+        "lines_deleted": 16,
+        "files_changed": 2
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 15,
+        "lines_deleted": 1,
+        "files_changed": 1
+      }
+    },
+    {
+      "run_id": "6212e21be6e04a7bb6041e5bfd7514ee",
+      "timestamp": "2026-12-07T17:00:36.922131+00:00",
+      "description": "Finaliza skill preview-front-end com padrões de copy e ícones",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": true,
+        "lines_added": 0,
+        "lines_deleted": 0,
+        "files_changed": 0
+      },
+      "checkpoint": true,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 0,
+        "lines_deleted": 0,
+        "files_changed": 0
+      }
+    },
+    {
+      "run_id": "fa028c63e7594460919450807b581bcf",
+      "timestamp": "2026-12-07T17:02:08.442520+00:00",
+      "description": "Documenta preview-front-end e sincronização pelo init",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": true,
+        "lines_added": 0,
+        "lines_deleted": 0,
+        "files_changed": 0
+      },
+      "checkpoint": true,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 0,
+        "lines_deleted": 0,
+        "files_changed": 0
+      }
+    },
+    {
+      "run_id": "1963d4ea16fb4daf94f023617c84a6f6",
+      "timestamp": "2026-12-07T17:02:32.025977+00:00",
+      "description": "Inclui preview-front-end nas instruções gerais do agente",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": true,
+        "lines_added": 0,
+        "lines_deleted": 0,
+        "files_changed": 0
+      },
+      "checkpoint": true,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 0,
+        "lines_deleted": 0,
+        "files_changed": 0
+      }
+    },
+    {
+      "run_id": "44cf5c326ab64b04b5dae10c2afd7a8c",
+      "timestamp": "2026-12-07T17:02:46.146643+00:00",
+      "description": "Documenta o uso de preview-front-end no AGENTS.md",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": true,
+        "lines_added": 0,
+        "lines_deleted": 0,
+        "files_changed": 0
+      },
+      "checkpoint": true,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 0,
+        "lines_deleted": 0,
+        "files_changed": 0
+      }
+    },
+    {
+      "run_id": "d2036da4d138463a9ad8daedbb1f0708",
+      "timestamp": "2026-12-07T17:04:47.419919+00:00",
+      "description": "Remove detalhe de sincronização do init no AGENTS.md",
+      "work_types": [
+        "refactor"
+      ],
+      "diff_stats": {
+        "incremental": true,
+        "lines_added": 0,
+        "lines_deleted": 0,
+        "files_changed": 0
+      },
+      "checkpoint": true,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 0,
+        "lines_deleted": 0,
+        "files_changed": 0
+      }
+    },
+    {
+      "run_id": "90f6a104f1fe49e5b13524a747a6b452",
+      "timestamp": "2026-12-07T17:12:53.059051+00:00",
+      "description": "Adiciona meta prompt visual global ao harness de prévias",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": true,
+        "lines_added": 16,
+        "lines_deleted": 16,
+        "files_changed": 2
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 1,
+        "lines_deleted": 1,
+        "files_changed": 1
+      }
+    },
+    {
+      "run_id": "414adef4a6f14ff0819f14ba397d7bec",
+      "timestamp": "2026-12-07T17:39:33.230321+00:00",
+      "description": "Remove snapshots de código e mantém contagens relativas ao último commit",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 200,
+        "lines_deleted": 154,
+        "files_changed": 5
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 30,
+        "lines_deleted": 24,
+        "files_changed": 3
+      }
+    },
+    {
+      "run_id": "1c0d467605ac4170898425681b19fbb1",
+      "timestamp": "2026-12-07T17:45:24.208063+00:00",
+      "description": "Remove snapshots de código e mantém contagens relativas ao último commit",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 229,
+        "lines_deleted": 154,
+        "files_changed": 5
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 0,
+        "lines_deleted": 0,
+        "files_changed": 0
+      }
+    },
+    {
+      "run_id": "2138516d586742d896e3441f81c74213",
+      "timestamp": "2026-12-07T17:52:21.773108+00:00",
+      "description": "Aprimora comparação visual Playwright das prévias aprovadas",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 229,
+        "lines_deleted": 154,
+        "files_changed": 5
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 6,
+        "lines_deleted": 0,
+        "files_changed": 1
+      }
+    },
+    {
+      "run_id": "561f01270b8d4ef7bbeb082d967a06e7",
+      "timestamp": "2026-12-07T17:59:33.945968+00:00",
+      "description": "Adiciona agente revisor visual opcional via Herdr",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 229,
+        "lines_deleted": 154,
+        "files_changed": 5
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 6,
+        "lines_deleted": 0,
+        "files_changed": 1
+      }
+    },
+    {
+      "run_id": "c7caa656733c4d049de6ecd8d3bc0701",
+      "timestamp": "2026-12-07T18:45:55.552354+00:00",
+      "description": "Valida instalação publicada e sincronização de skills no init",
+      "work_types": [
+        "teste"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 259,
+        "lines_deleted": 155,
+        "files_changed": 5
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 0,
+        "lines_deleted": 0,
+        "files_changed": 0
+      }
+    }
+  ],
+  "run_count": 12,
+  "last_run_id": "c7caa656733c4d049de6ecd8d3bc0701"
+}

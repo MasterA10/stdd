@@ -1,5 +1,6 @@
 import difflib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -215,16 +216,20 @@ def migrate_legacy_project(root: Path) -> list[Path]:
 
 
 def remove_persisted_run_diffs(root: Path) -> list[Path]:
-    """Remove patches textuais dos logs existentes, preservando contagens e estado.
+    """Remove patches textuais e snapshots de código dos logs existentes.
 
-    A limpeza é limitada aos JSONs de execução do próprio projeto e pode ser
-    executada várias vezes sem alterar arquivos já saneados.
+    Preserva contagens numéricas e snapshots lógicos dos Draws. A limpeza é
+    idempotente e limitada aos JSONs de execução do próprio projeto.
     """
     changed: list[Path] = []
 
     def strip_diff(value: Any) -> Any:
         if isinstance(value, dict):
-            return {key: strip_diff(item) for key, item in value.items() if key != "diff"}
+            return {
+                key: strip_diff(item)
+                for key, item in value.items()
+                if key not in {"diff", "workspace_snapshot"}
+            }
         if isinstance(value, list):
             return [strip_diff(item) for item in value]
         return value
@@ -304,11 +309,13 @@ Este projeto usa o Looper para especificação, implementação, testes e evidê
 - Execute `looper test` antes de declarar uma tarefa concluída e trate falhas como bloqueios.
 - `looper test` executa por padrão somente os testes de regressão da codebase e as demais suítes locais. Suítes Playwright devem ser declaradas com `type: playwright` em `test_commands` e só rodam quando o comando recebe a flag explícita `looper test --playwright`.
 - Preserve o contrato existente, os testes aprovados e os arquivos protegidos.
+- Antes de adicionar ou atualizar uma biblioteca, framework ou recurso, verifique se as versões são compatíveis entre si e com a linguagem, o runtime e as dependências existentes. Confirme os requisitos em fontes oficiais e resolva incompatibilidades antes de implementar.
 - Use `.looper/` para configuração, desenhos, execuções e evidências; não registre segredos nos logs.
 - Se precisar de uma visão geral do sistema, leia o contexto estruturado com `looper draw context`; sem filtros ele percorre todos os Draws e níveis, mostrando conexões, perguntas, respostas, símbolos e dependências. Use `--draw`, `--level` ou `--node` para restringir o contexto, `--code` para incluir tasks de código/endpoints de L3, e `--save` para gerar `.looper/draw-context.md`.
 - Para navegar pelos nós e ver detalhes específicos via CLI, use `looper draw context --draw <draw-id> --level <1-3>` para entrar no desenho e no nível desejado, depois `looper draw context --node <node-id>` para localizar um nó; a saída mostra descrição, conexões, perguntas, respostas, critérios de aceitação/rejeição, símbolos e dependências. Use `looper draw serve` quando precisar abrir o viewer visual e inspecionar o nó graficamente.
 - Injeção de contexto e especificação de endpoints: elimina-se qualquer abstração genérica nas instruções do agente. Ações como "envia mensagem" são proibidas; exija a menção explícita da plataforma e do canal (ex.: "envia mensagem via WhatsApp Cloud API"). O nó do Draw Nível 3 é redigido em nível médio (sem poluição de código ou JSONs brutos na descrição), e todas as tarefas técnicas de código e rotas de backend, webhooks e APIs externas (com URI, método HTTP, parâmetros e payloads) devem constar em `code_tasks`, visíveis pelo botão 'Tasks de Código' no viewer e extraídas via `looper draw context --code`. O gerador do Draw Nível 3 deve obrigatoriamente referenciar o contexto completo da aplicação (loop context e metadados gerais do Draw) para manter coerência com a arquitetura existente.
 - Antes de montar o Draw Nível 3, execute a skill `$documentation-conventions` para validar contratos técnicos, consultar documentações oficiais de APIs/SDKs integradas e compilar convenções com frontmatter YAML em `.agents/conventions/`. Diante de múltiplos caminhos arquiteturais não definidos pela UI, pause e solicite definição humana explícita.
+- Em jornadas Playwright que precisem de um cursor visível, use `$playwright-human-cursor` e mantenha o helper compartilhado e o guia de testes do projeto sincronizados.
 - Quando for necessário usar subagentes, use sempre o Herdr com a TUI e os agentes/hooks nativos em uma pane visível. O agente principal deve acompanhar primeiro os estados de ciclo de vida e pode fazer, somente sob demanda, uma leitura curta de até 20 linhas (`herdr agent read <agent> --source visible --lines 20`) após esperar um período proporcional à complexidade da tarefa. Se a leitura confirmar que o subagente está trabalhando e avançando, não faça novas leituras automáticas: deixe-o trabalhar até `idle`, `done` ou `blocked`; só leia novamente diante de bloqueio, suspeita concreta de travamento, mudança relevante de estado ou pedido do usuário. Não use polling, timeouts curtos, `pane read`, `terminal session observe` ou scrollback para transportar contexto. Entregue ao subagente um único prompt inicial completo, incluindo escopo, critérios, testes e artefato final; não envie comandos rotineiros de continuação ou finalização. Leia somente o artefato final para coletar o resultado completo. Headless fica como exceção explícita solicitada pelo usuário ou pelo contrato. Pergunte ao usuário antes de iniciar, salvo quando ele já tiver solicitado subagentes claramente; não ofereça `terminal` como alternativa para subagentes.
 - A análise de código deve permanecer separada da análise dos Draws/JSONs; preserve símbolos, referências e métricas gerais quando a stack oferecer essa capacidade.
 - A análise estática é agnóstica ao framework e tem o Python como núcleo e orquestrador: scanner de arquivos de texto, normalização dos resultados, associação de funções/símbolos e aplicação dos quality gates devem passar pelo núcleo Python. Quando a linguagem ou o framework oferecer compilador, type-checker, linter ou analisador estático próprio, ele pode ser executado por um adaptador/subprocesso Python; seus resultados devem ser convertidos para o contrato comum e consolidados pelo núcleo Python, sem deixar a execução ou os gates dependerem diretamente do framework.
@@ -910,12 +917,7 @@ def run_tests(
 
     violations = check_contract(root)
     backlog_report = check_backlog(root)
-    static_report = run_static_analysis(
-        root,
-        run_id,
-        config,
-        sorted(get_workspace_snapshot(root)),
-    )
+    static_report = run_static_analysis(root, run_id, config, get_workspace_files(root))
     write_static_analysis_kpis(root, static_report, config)
     # Um relatório estático pode conter fatos válidos mesmo quando o gate de
     # qualidade bloqueia a execução. Preserve os facts para rastreabilidade;
@@ -1074,24 +1076,16 @@ def _gitignored_paths(root: Path, relative_paths: list[str]) -> set[str]:
     return ignored
 
 
-def _filter_snapshot_by_gitignore(root: Path, snapshot: dict[str, list[str]]) -> dict[str, list[str]]:
-    """Aplica o ``.gitignore`` atual também à snapshot histórica."""
-    ignored = _gitignored_paths(root, sorted(snapshot))
-    return {path: lines for path, lines in snapshot.items() if path not in ignored}
-
-
-def get_workspace_snapshot(root: Path) -> dict[str, list[str]]:
-    """Mapeia os arquivos rastreados da codebase e seus conteúdos em linhas.
-    Filtra extensões configuradas e exclui o estado operacional do Looper.
-    """
+def get_workspace_files(root: Path) -> list[str]:
+    """Lista arquivos de código para análise sem ler nem guardar seu conteúdo."""
     tracked_exts = get_tracked_extensions(root)
     ignored_dirs = {".git", ".venv", "venv", "node_modules", *INTERNAL_STATE_DIRECTORIES, ".pytest_cache", "__pycache__"}
-    
+
     gitignore_patterns = _parse_gitignore_dirs(root)
     for pattern in gitignore_patterns:
         if pattern.endswith("/"):
             ignored_dirs.add(pattern[:-1].split("/")[-1])
-            
+
     candidates = [
         path for path in sorted(root.rglob("*"))
         if path.is_file()
@@ -1100,16 +1094,7 @@ def get_workspace_snapshot(root: Path) -> dict[str, list[str]]:
     ]
     relative_candidates = [path.relative_to(root).as_posix() for path in candidates]
     ignored_by_git = _gitignored_paths(root, relative_candidates)
-
-    snapshot: dict[str, list[str]] = {}
-    for path, rel_path in zip(candidates, relative_candidates):
-        ignored_by_file = rel_path in ignored_by_git
-        if not ignored_by_file:
-            try:
-                snapshot[rel_path] = path.read_text(encoding="utf-8").splitlines()
-            except (UnicodeDecodeError, PermissionError):
-                continue
-    return snapshot
+    return [relative for relative in relative_candidates if relative not in ignored_by_git]
 
 
 def get_draw_snapshot(root: Path) -> dict[str, list[str]]:
@@ -1132,9 +1117,7 @@ def get_draw_snapshot(root: Path) -> dict[str, list[str]]:
 
 
 def build_unified_diff(path: str, previous: list[str], current: list[str]) -> str:
-    """Gera o patch textual entre duas versões de um arquivo rastreado.
-    Usa o formato unified diff com caminhos relativos estáveis para facilitar auditoria e leitura.
-    """
+    """Gera sob demanda o patch textual de um JSON lógico de Draw."""
     return "\n".join(
         difflib.unified_diff(
             previous,
@@ -1191,58 +1174,93 @@ def get_incremental_draw_diff(root: Path) -> tuple[dict[str, Any], list[dict[str
 
 
 
-def get_incremental_diff_stats(root: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Calcula estatísticas agregadas e detalhadas por arquivo de código alterado na execução.
-    Compara o estado atual com o snapshot da execução anterior e gera resumo e detalhamento.
-    """
-    previous_snapshot = _filter_snapshot_by_gitignore(root, get_previous_workspace_snapshot(root))
+def get_head_diff_stats(root: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Mede alterações contra HEAD e retorna somente contagens numéricas."""
+    extensions = get_tracked_extensions(root)
+    worktree = subprocess.run(
+        ["git", "rev-parse", "--is-inside-work-tree"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    has_head = worktree.returncode == 0 and subprocess.run(
+        ["git", "rev-parse", "--verify", "HEAD"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    ).returncode == 0
 
-    current_snapshot = get_workspace_snapshot(root)
+    tracked: dict[str, tuple[int, int]] = {}
+    if has_head:
+        numstat = subprocess.run(
+            ["git", "diff", "--numstat", "-z", "--no-renames", "HEAD", "--"],
+            cwd=root,
+            capture_output=True,
+            check=False,
+        )
+    else:
+        numstat = None
+    if numstat is not None and numstat.returncode == 0:
+        for record in numstat.stdout.split(b"\0"):
+            if not record:
+                continue
+            try:
+                added_raw, deleted_raw, path_raw = record.split(b"\t", 2)
+                path = os.fsdecode(path_raw)
+                if Path(path).suffix.lower() not in extensions:
+                    continue
+                tracked[path] = (int(added_raw), int(deleted_raw))
+            except (ValueError, UnicodeDecodeError):
+                continue
 
+    untracked: list[str] = []
+    if worktree.returncode == 0:
+        listing_mode = ["--others"] if has_head else ["--cached", "--others"]
+        result = subprocess.run(
+            ["git", "ls-files", *listing_mode, "--exclude-standard", "-z"],
+            cwd=root,
+            capture_output=True,
+            check=False,
+        )
+        if result.returncode == 0:
+            untracked = [
+                os.fsdecode(item) for item in result.stdout.split(b"\0")
+                if item and Path(os.fsdecode(item)).suffix.lower() in extensions
+            ]
+    else:
+        untracked = get_workspace_files(root)
+
+    candidates = sorted(set(tracked) | set(untracked))
+    ignored = _gitignored_paths(root, candidates)
+    detailed_files: list[dict[str, Any]] = []
     total_added = 0
     total_deleted = 0
-    detailed_files: list[dict[str, Any]] = []
+    untracked_set = set(untracked)
 
-    all_keys = set(previous_snapshot.keys()) | set(current_snapshot.keys())
-    for key in sorted(all_keys):
-        file_added = 0
-        file_deleted = 0
-        previous_lines = previous_snapshot.get(key, [])
-        current_lines = current_snapshot.get(key, [])
+    for path in candidates:
+        if path in ignored or ".looper" in Path(path).parts:
+            continue
+        added, deleted = tracked.get(path, (0, 0))
+        if path in untracked_set:
+            try:
+                added += len((root / path).read_text(encoding="utf-8").splitlines())
+            except (OSError, UnicodeDecodeError):
+                continue
+        if added == 0 and deleted == 0:
+            continue
+        total_added += added
+        total_deleted += deleted
+        detailed_files.append({"path": path, "lines_added": added, "lines_deleted": deleted})
 
-        if key not in previous_snapshot:
-            file_added = len(current_lines)
-        elif key not in current_snapshot:
-            file_deleted = len(previous_lines)
-        else:
-            if previous_lines != current_lines:
-                diff = list(difflib.unified_diff(previous_lines, current_lines, lineterm=""))
-                for line in diff:
-                    if line.startswith("+") and not line.startswith("+++"):
-                        file_added += 1
-                    elif line.startswith("-") and not line.startswith("---"):
-                        file_deleted += 1
-
-        if file_added > 0 or file_deleted > 0:
-            total_added += file_added
-            total_deleted += file_deleted
-            detailed_files.append(
-                {
-                    "path": key,
-                    "lines_added": file_added,
-                    "lines_deleted": file_deleted,
-                    "diff": build_unified_diff(key, previous_lines, current_lines),
-                }
-            )
-
-    diff_stats = {
-        "incremental": True,
+    return {
+        "incremental": False,
+        "comparison_base": "HEAD" if has_head else "empty",
         "lines_added": total_added,
         "lines_deleted": total_deleted,
         "files_changed": len(detailed_files),
-    }
-
-    return diff_stats, detailed_files
+    }, detailed_files
 
 
 def is_rework_diff(diff_stats: dict[str, Any]) -> bool:
@@ -1254,25 +1272,16 @@ def is_rework_diff(diff_stats: dict[str, Any]) -> bool:
     return lines_added >= REWORK_LINE_THRESHOLD and lines_deleted >= REWORK_LINE_THRESHOLD
 
 
-def get_previous_workspace_snapshot(root: Path) -> dict[str, list[str]]:
-    """Lê o estado da última execução diretamente dos Snapshots diários.
-    Não cria arquivo auxiliar e retorna vazio quando ainda não existe uma execução anterior.
-    """
-    candidates = sorted((looper_dir(root) / "runs").glob("*/*_snapshot.json"))
-    latest: tuple[str, dict[str, list[str]]] | None = None
-    for path in candidates:
-        if path.parent.name == "data" or path.name.startswith("._"):
-            continue
+def has_previous_logged_run(root: Path) -> bool:
+    """Informa se já existe um log, sem ler ou persistir snapshots de código."""
+    for path in (looper_dir(root) / "runs").glob("*/*_summary.json"):
         try:
             document = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError):
             continue
-        workspace = document.get("workspace_snapshot")
-        runs = document.get("runs", [])
-        timestamp = runs[-1].get("timestamp", "") if isinstance(runs, list) and runs and isinstance(runs[-1], dict) else ""
-        if isinstance(workspace, dict) and (latest is None or timestamp >= latest[0]):
-            latest = (timestamp, workspace)
-    return latest[1] if latest else {}
+        if isinstance(document, dict) and isinstance(document.get("runs"), list) and document["runs"]:
+            return True
+    return False
 
 
 def get_previous_draw_snapshot(root: Path) -> dict[str, list[str]]:
@@ -1354,9 +1363,7 @@ def get_logged_draw_diff(root: Path, run_id: str | None = None) -> dict[str, Any
 
 
 def record_run_entry(root: Path, description: str, work_types: list[str]) -> Path:
-    """Cria o resumo e o snapshot detalhado do código na pasta .looper/runs/YYYY-MM-DD/.
-    Valida os tipos de trabalho, calcula os diffs de código e grava os relatórios da execução.
-    """
+    """Registra metadados e contagens sem persistir patches ou conteúdo de código."""
     if not description or not description.strip():
         raise ValueError("A descrição da alteração não pode ser vazia.")
     normalized_types = [t.strip().lower() for t in work_types if t and t.strip()]
@@ -1370,10 +1377,10 @@ def record_run_entry(root: Path, description: str, work_types: list[str]) -> Pat
 
     run_id = uuid.uuid4().hex
     timestamp = datetime.now(timezone.utc).isoformat()
-    diff_stats, detailed_files = get_incremental_diff_stats(root)
+    diff_stats, detailed_files = get_head_diff_stats(root)
     draw_diff_stats, draw_diffs, draw_snapshot = get_incremental_draw_diff(root)
     checkpoint = not diff_stats.get("lines_added") and not diff_stats.get("lines_deleted")
-    if get_previous_workspace_snapshot(root) and is_rework_diff(diff_stats) and "refactor" not in normalized_types:
+    if has_previous_logged_run(root) and is_rework_diff(diff_stats) and "refactor" not in normalized_types:
         normalized_types.append("refactor")
     entry = RunLogEntry(
         run_id=run_id,
@@ -1383,7 +1390,6 @@ def record_run_entry(root: Path, description: str, work_types: list[str]) -> Pat
         diff_stats=diff_stats,
         checkpoint=checkpoint,
         detailed_files=detailed_files,
-        workspace_snapshot=get_workspace_snapshot(root),
         draw_diff_stats=draw_diff_stats,
         draw_diffs=draw_diffs,
         draw_snapshot=draw_snapshot,

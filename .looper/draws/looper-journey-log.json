@@ -2,7 +2,7 @@
   "version": 1,
   "id": "looper-journey-log",
   "title": "Implementação da jornada de evidência",
-  "subtitle": "Como looper log registra contagens incrementais",
+  "subtitle": "Como looper log registra contagens sem copiar o código",
   "kind": "system",
   "hierarchy": {
     "level": 3,
@@ -43,16 +43,21 @@
     },
     {
       "id": 2,
-      "label": "Coletar contagens e snapshot",
+      "label": "Calcular contagens sem salvar código",
       "group": 2,
-      "description": "Compara o estado atual com o checkpoint, calcula linhas adicionadas/removidas e salva somente as contagens no resumo; o snapshot mantém apenas o estado necessário para a próxima medição.",
+      "description": "Compara a árvore de trabalho com HEAD usando contagens numéricas do Git; persiste somente totais e métricas por arquivo, sem patches ou conteúdo de código.",
       "code_refs": [
         {
           "file": "src/looper/core.py",
-          "symbol": "looper.core.get_incremental_diff_stats",
-          "source_dependencies": [
-            "looper.core.get_workspace_snapshot"
-          ]
+          "symbol": "looper.core.get_head_diff_stats"
+        }
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "type": "open",
+          "prompt": "Qual é a referência das contagens e o que fica persistido?",
+          "answer": "Cada log mede a árvore de trabalho contra o último commit HEAD e persiste apenas contagens agregadas e por arquivo. Logs repetidos antes de um novo commit podem mostrar os mesmos números. Snapshots de conteúdo de código e patches antigos são removidos no init; snapshots lógicos dos Draws permanecem para o comando looper draw diff."
         }
       ]
     },
@@ -60,7 +65,7 @@
       "id": 3,
       "label": "Registrar execução",
       "group": 2,
-      "description": "Persiste o registro sem incluir segredos e marca retrabalho quando aplicável.",
+      "description": "Persiste a descrição, o tipo de trabalho, as contagens e os metadados por arquivo, sem incluir código fonte ou patch textual.",
       "code_refs": [
         {
           "file": "src/looper/core.py",
@@ -75,13 +80,14 @@
       "id": 4,
       "label": "Evidência disponível",
       "group": 3,
-      "description": "O usuário pode revisar no painel a soma das linhas adicionadas e removidas por execução e no período selecionado; patches textuais não são persistidos.",
+      "description": "O painel apresenta contagens agregadas e por execução em relação ao HEAD atual; patches e conteúdo de código não são persistidos, enquanto métricas dos Draws continuam disponíveis.",
       "code_refs": [
         {
           "file": "src/looper/runs.py",
           "symbol": "looper.runs.runs_directory"
         }
-      ]
+      ],
+      "questions": []
     }
   ],
   "edges": [
@@ -92,7 +98,7 @@
       "kind": "flow",
       "condition": 1,
       "label": "então mede",
-      "description": "A descrição é acompanhada por contagens incrementais de linhas adicionadas e removidas."
+      "description": "As linhas adicionadas e removidas são medidas contra o HEAD, sem guardar o conteúdo dos arquivos."
     },
     {
       "id": 2,
@@ -118,7 +124,7 @@
       "id": 1,
       "label": "Log",
       "title": "Registro de trabalho",
-      "summary": "Descrição, contagens incrementais e snapshot mínimo formam evidência auditável.",
+      "summary": "O registro mantém descrição, contagens de linhas relativas ao último commit e métricas do Draw, sem guardar código.",
       "steps": [
         {
           "node": 1,

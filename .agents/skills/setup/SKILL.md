@@ -18,7 +18,7 @@ Depois de detectar a stack, verificar `.looper/draws/` procurando ao menos um de
 Para instalar uma versão publicada no Git e colocar `looper` no `PATH`, usar `uv`:
 
 ```bash
-uv tool install --force --refresh looper --from git+https://github.com/MasterA10/looper.git@main
+uv tool install --force --refresh looper --from git+https://github.com/MasterA10/stdd.git@main
 ```
 
 Depois inicializar o repositório pelo caminho, sem copiar o pacote para dentro dele:
@@ -38,7 +38,7 @@ looper init . --integration claude --integration gemini
 looper init . --all-integrations
 ```
 
-O Codex usa `.agents/skills`, o Claude usa `.claude/skills` e o Gemini usa `.gemini/skills`. A instalação é local e idempotente; não instala o agente nem dependências da aplicação. O CLI pode ser instalado remotamente com `uv tool install --force --refresh looper --from git+https://github.com/MasterA10/looper.git@main`.
+O Codex usa `.agents/skills`, o Claude usa `.claude/skills` e o Gemini usa `.gemini/skills`. A instalação é local e idempotente; não instala o agente nem dependências da aplicação. O CLI pode ser instalado remotamente com `uv tool install --force --refresh looper --from git+https://github.com/MasterA10/stdd.git@main`.
 
 Depois do init, executar `looper setup`. Essa etapa descobre a linguagem e gera comandos específicos, como `npm test`, `go test ./...`, `cargo test`, `dotnet test`, `mvn test` ou `python -m pytest` somente quando a evidência local indicar essa stack. O núcleo não assume Python para projetos de outras linguagens.
 
@@ -234,7 +234,7 @@ Inspecionar, com evidência:
 
 Registrar capacidade como `available` somente após localizar e validar o comando. Usar `unavailable` ou `detected` quando a execução ainda não foi comprovada. Nunca ler ou persistir valores de credenciais; registrar apenas nomes de variáveis.
 
-O setup também constrói e revisa o `.gitignore` da raiz. Deve preservar regras existentes e manter `.env`, `.env.*`, `*.pyc`, `__pycache__/`, `.cache/`, `**/.cache/`, `*.cache`, `.coverage`, `coverage/`, ambientes virtuais e caches de ferramentas. O `looper init` ignora as skills oficiais por entradas explícitas, sem ignorar a pasta inteira: skills extras em `.agents/skills/` continuam versionáveis, e `.agents/conventions/` deve permanecer no histórico. A exceção `!.env.example` é permitida. Não criar arquivos de credencial nem copiar valores de `.env` para relatórios.
+O setup também constrói e revisa o `.gitignore` da raiz. Deve preservar regras existentes e manter `.env`, `.env.*`, `*.pyc`, `__pycache__/`, `.cache/`, `**/.cache/`, `*.cache`, `.coverage`, `coverage/`, ambientes virtuais e caches de ferramentas. O `looper init` ignora o conteúdo de `.agents` por padrão e reabre somente `.agents/skills/` para skills extras, `.agents/conventions/` e seus arquivos; as skills oficiais continuam ignoradas por entradas explícitas. `.looper/runs/` e seus artefatos de evidência permanecem versionáveis. A sincronização é idempotente e a exceção `!.env.example` é permitida. Não criar arquivos de credencial nem copiar valores de `.env` para relatórios.
 
 ## Configuração dos runners
 

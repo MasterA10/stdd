@@ -1,0 +1,6 @@
+interface:
+  display_name: "Playwright Human Cursor"
+  short_description: "Adiciona cursor visível aos testes Playwright"
+  default_prompt: "Use $playwright-human-cursor para mover e interagir com um cursor visível usando mouse Playwright real."
+policy:
+  allow_implicit_invocation: true

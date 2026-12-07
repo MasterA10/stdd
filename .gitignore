@@ -44,7 +44,10 @@ Icon
 .agents/skills/implement-frontend/
 .agents/skills/mock-server/
 .agents/skills/negative-spec/
+.agents/skills/playwright-human-cursor/
 .agents/skills/playwright-testing/
+.agents/skills/preview-front-end/
+.agents/skills/prototype/
 .agents/skills/resolve-bug/
 .agents/skills/setup/
 .agents/skills/static-analysis/

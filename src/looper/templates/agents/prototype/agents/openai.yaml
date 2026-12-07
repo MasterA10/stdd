@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prototype"
+  short_description: "Cria protótipos navegáveis com dados centralizados"
+  default_prompt: "Use $prototype para implementar um protótipo navegável com dados em um JSON fake centralizado."

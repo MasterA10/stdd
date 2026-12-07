@@ -122,7 +122,7 @@
       "id": 7,
       "label": "$implement",
       "group": 3,
-      "description": "Implementa o comportamento de produção guiado pelos testes aprovados, preservando contratos, segurança e qualidade estrutural; pode delegar investigações ou etapas independentes a subagentes no Herdr (modo nativo de agentes), dividindo os panes no workspace do Herdr e disparando os agentes com espera sem polling antes de consolidar. Ao delegar, usa gpt-5.6-luna (Luna Medium) por padrão no Codex; para Gemini, chama o CLI agy com gemini-3.8-flash e effort low, preservando um modelo explicitamente solicitado. Nas telas L2, classifica dados fixos e dinâmicos e usa o contrato transversal get_mock_fake com um JSON compartilhado quando houver dados variáveis, sem salvar o símbolo da função de mock. No L3, durante o backend, associa os símbolos reais das funções implementadas e evita arquivos de back-end acima de 300 linhas como orientação textual, sem criar validação estática para esse limite. A inicialização do framework cria somente o índice de convenções e não injeta convenções padrão; arquivos específicos já existentes no projeto são preservados e catalogados. Depois atualiza o Draw correspondente. Detalhes sem mudança de comportamento viram perguntas no nível L2/L3 correto, e mudanças de fluxo também atualizam as conexões dos nós.",
+      "description": "Implementa produção guiada por testes, preserva contratos e qualidade, valida a prévia visual das telas L2 e associa símbolos reais às mudanças antes de atualizar o Draw correspondente.",
       "code_refs": [
         {
           "file": "src/looper/core.py",
@@ -135,6 +135,32 @@
         {
           "file": "src/looper/reviews.py",
           "symbol": "looper.reviews._run_herdr"
+        }
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "type": "open",
+          "prompt": "Como validar a direção visual antes de implementar uma nova tela ou um redesenho relevante?",
+          "answer": "Manter um meta prompt visual global persistente em .looper/preview-design-prompt.md, traduzido do Design System em linguagem natural e sem conteúdo de telas. Para cada preview, acrescentar separadamente os requisitos daquela tela/modal após o meta prompt. Gerar uma imagem por tela/modal incluído, pedir escopo em alterações amplas, apresentar e aguardar aprovação explícita antes de implementar; imagens são temporárias e podem ser descartadas após a iteração. Depois, comparar a aplicação real com as prévias usando Playwright ou outra visualização. Sem modelo de imagem, bloquear; não fabricar a prévia com código ou navegador."
+        },
+        {
+          "id": 2,
+          "type": "open",
+          "prompt": "Quais orientações adicionais de implementação este fluxo preserva?",
+          "answer": "Pode delegar etapas independentes via Herdr, preservando modelo explicitamente solicitado; usa get_mock_fake e JSON compartilhado para dados dinâmicos em telas L2; no L3 associa símbolos reais e evita arquivos backend acima de 300 linhas como orientação. A inicialização mantém convenções específicas existentes e cria apenas o índice. Detalhes sem mudança de comportamento viram perguntas no Draw e mudanças de fluxo atualizam conexões."
+        },
+        {
+          "id": 3,
+          "type": "open",
+          "prompt": "Como atingir alta fidelidade visual entre a interface implementada e a prévia aprovada?",
+          "answer": "Navegue a aplicação real com Playwright e use npx playwright-cli snapshot nos estados relevantes para conferir estrutura e conteúdo. Capture screenshots da aplicação no mesmo viewport, rota, estado, rolagem e com dados representativos equivalentes; o snapshot estrutural não substitui a comparação visual. Compare cada tela e modal lado a lado, ajuste proporções, alinhamento, espaçamento, tipografia, cores, ícones, densidade e hierarquia, e repita até ficar praticamente idêntico à prévia aprovada. Preserve tokens, componentes, fontes, acessibilidade e padrões do Design System; quando uma limitação real impedir correspondência exata, aproxime ao máximo e registre a diferença específica."
+        },
+        {
+          "id": 4,
+          "type": "open",
+          "prompt": "Como incluir um revisor visual independente no ciclo de comparação da interface?",
+          "answer": "Quando solicitado ou autorizado para uma tela de alta criticidade visual, leia $subagents e orquestre via Herdr um subagente nativo em pane visível cuja única função seja comparar a prévia aprovada ao screenshot atual e entregar um parecer rigoroso, com divergências e correções objetivas. O subagente não altera código ou Design System. O agente principal aplica os ajustes, captura novamente e pede nova revisão até a tela ficar praticamente idêntica; sem autorização, peça antes de iniciar. Se Herdr não estiver disponível, o principal valida e relata essa limitação."
         }
       ]
     },

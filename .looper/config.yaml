@@ -88,7 +88,7 @@ static_analysis:
   # Configuração de - rule.
   - rule: deep_nesting
     # Configuração de symbol id.
-    symbol_id: src/looper/core.py:looper.core.get_incremental_diff_stats
+    symbol_id: src/looper/core.py:looper.core.get_head_diff_stats
     # Configuração de action.
     action: warning
     # Configuração de reason.

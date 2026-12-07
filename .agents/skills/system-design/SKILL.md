@@ -17,8 +17,7 @@ A biblioteca do Open Design está empacotada diretamente dentro da pasta da skil
 `open-design/skills/` e as entradas marcadas `SKILL-secondary.md` em templates são skills
 complementares especializadas: consulte somente a que corresponder ao deliverable ou à
 decisão visual atual, mantendo esta skill como responsável pelo contexto, tokens e coerência
-do Design System. Essa convenção é específica do Open Design e não deve ser aplicada às
-skills de backend, que são três capacidades independentes roteadas por `$backend-developer`.
+do Design System.
 
 ### Estrutura dos Recursos Disponíveis
 

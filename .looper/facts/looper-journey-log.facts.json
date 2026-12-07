@@ -29,7 +29,7 @@
       "node_id": 2,
       "references": [
         {
-          "symbol": "looper.core.get_incremental_diff_stats",
+          "symbol": "looper.core.get_head_diff_stats",
           "identity": null,
           "status": "resolved",
           "file": "src/looper/core.py",
@@ -37,9 +37,7 @@
           "source": "python_ast"
         }
       ],
-      "source_dependencies": [
-        "looper.core.get_workspace_snapshot"
-      ],
+      "source_dependencies": [],
       "files": [
         "src/looper/core.py"
       ],

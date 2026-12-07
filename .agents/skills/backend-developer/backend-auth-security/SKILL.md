@@ -47,4 +47,3 @@ aplicável, rotação de segredos e respostas de erro. Inclua testes de regress�
 falha de segurança corrigida; nunca use credenciais reais.
 
 
-

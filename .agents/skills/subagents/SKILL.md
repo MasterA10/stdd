@@ -7,6 +7,15 @@ description: Orquestra subagentes locais no Herdr, com escolha de agente e model
 
 Use esta skill quando o agente principal precisar dividir uma tarefa em investigações ou execuções independentes. O agente principal define o contexto, dispara os subagentes, aguarda a barreira e só então avalia os resultados.
 
+Quando o usuário pedir para spawnar um subagente, isso significa delegar a tarefa a
+outro agente em uma pane própria do Herdr. Não envie o prompt para o agente
+principal, para a própria conversa ou para uma sessão sem agente dedicado. A
+ordem é obrigatória: crie uma pane separada, inicie nela um agente nativo com
+nome próprio e, somente quando ele estiver pronto, envie o prompt completo para
+esse agente com `herdr agent prompt`. Se não for possível criar a pane ou iniciar
+o agente, informe o bloqueio em vez de simular uma delegação falando consigo
+mesmo.
+
 ## Princípio de modularização, centralização e reutilização
 
 Quando a tarefa do subagente tocar backend, se uma regra, validação, transformação, consulta,
@@ -57,16 +66,22 @@ agente principal.
 > - No **Agy**, nunca esqueça da flag `--dangerously-skip-permissions`.
 > - No **Claude**, use `--dangerously-skip-permissions`.
 
-Escolha o agente e o modelo antes de iniciar. Quando o usuário não informar outro modelo, use `gpt-5.6-luna` (Luna Medium) para Codex. Para Gemini, use o CLI `agy` com `--model gemini-3.8-flash --effort low`. Para os demais agentes, mantenha o modelo explicitamente configurado ou remova a opção conforme o contrato local; não troque silenciosamente de provedor.
+Escolha o agente e o modelo antes de iniciar. Quando o usuário não informar outro modelo, use `gpt-6-luna` com esforço `high` para Codex. Ative busca web com `--search` para disponibilizar pesquisa ao agente. Para Gemini, use o CLI `agy` com `--model gemini-3.8-flash --effort low`. Para os demais agentes, mantenha o modelo explicitamente configurado ou remova a opção conforme o contrato local; não troque silenciosamente de provedor.
 
 Codex, em modo não interativo:
 
 ```bash
-codex exec --dangerously-bypass-approvals-and-sandbox --model {model} -C {workdir} --output-last-message {file} "{prompt}"
-codex exec resume {session_id} --dangerously-bypass-approvals-and-sandbox --model {model} -C {workdir} --output-last-message {file} "{prompt}"
+codex exec --dangerously-bypass-approvals-and-sandbox --search --model {model} --config 'model_reasoning_effort="high"' -C {workdir} --output-last-message {file} "{prompt}"
+codex exec resume {session_id} --dangerously-bypass-approvals-and-sandbox --search --model {model} --config 'model_reasoning_effort="high"' -C {workdir} --output-last-message {file} "{prompt}"
 ```
 
-Use a flag autônoma equivalente suportada pela versão local para autoaprovação de comandos/escrita, `--output-last-message FILE` para a resposta final e `--json` somente quando outro programa precisar processar eventos JSONL. Para executar em uma pane sem abrir a TUI, use `herdr pane run <pane-id> codex exec ...`; para prompts longos, use `codex exec -` e forneça o texto por stdin. Reasoning é configurado pelo perfil/opções aceitos pela versão local do Codex; valide com `codex exec --help` antes de adicionar uma flag específica.
+Para o padrão `gpt-6-luna` com esforço `high`, o comando explícito equivalente é:
+
+```bash
+codex exec --dangerously-bypass-approvals-and-sandbox --search --model gpt-6-luna --config 'model_reasoning_effort="high"' -C {workdir} --output-last-message {file} "{prompt}"
+```
+
+Use a flag autônoma equivalente suportada pela versão local para autoaprovação de comandos/escrita, `--output-last-message FILE` para a resposta final e `--json` somente quando outro programa precisar processar eventos JSONL. Para executar em uma pane sem abrir a TUI, use `herdr pane run <pane-id> codex exec ...`; para prompts longos, use `codex exec -` e forneça o texto por stdin. Confirme as opções com `codex exec --help` antes de executar, pois o contrato pode variar entre versões.
 
 Claude Code, em modo print:
 
@@ -90,6 +105,8 @@ Para acompanhar a execução no Terminal, prefira o formato textual padrão e n�
 
 Os nomes e flags acima são contratos de CLI, não texto livre. Antes de executar, confirme a versão instalada com `command -v`, `--version` e `--help`; se o contrato local divergir, pare e registre a divergência.
 
+Fontes oficiais verificadas para o padrão do Codex: [modelo GPT-6 Luna e esforços de raciocínio](https://developers.openai.com/api/docs/models/gpt-6-luna) e [referência de configuração do Codex](https://developers.openai.com/codex/config-reference/). A CLI local também deve confirmar `--model`, `--config` e `--search` em `codex --help`/`codex exec --help` antes da execução.
+
 ## Orquestração nativa com Herdr
 
 O Herdr é o gerenciador de workspace e terminal padrão para subagentes. Não são necessários scripts intermediários nem barreiras manuais: o Herdr oferece controle de painéis, detecção de ciclo de vida de agentes e sincronização bloqueante nativa.
@@ -107,6 +124,9 @@ Crie um painel preservando o diretório de trabalho e mantendo o foco do usuári
 herdr pane split --current --direction right --cwd "$PWD" --no-focus
 ```
 > O comando retorna um JSON contendo `.result.pane.pane_id` (por exemplo, `"w1:p2"`).
+Esta pane deve ser distinta da pane do agente principal e será o destino do
+subagente. Não submeta ainda o prompt e não o direcione à conversa do agente
+principal.
 
 ### 3. Iniciar o agente nativo no pane (padrão)
 
@@ -121,10 +141,13 @@ objetivo, os critérios de aceite, os testes e o caminho do artefato final:
 # Exemplo Agy com TUI, modo YOLO e modelo:
 herdr agent start worker1 --kind agy --pane <pane-id> -- --dangerously-skip-permissions --model gemini-3.8-flash --effort low
 
-# Exemplo Codex com TUI e modo YOLO:
-herdr agent start worker1 --kind codex --pane <pane-id> -- --dangerously-bypass-approvals-and-sandbox --model gpt-5.6-luna
+# Exemplo Codex com TUI, busca web, GPT-6 Luna em esforço alto e modo YOLO:
+herdr agent start worker1 --kind codex --pane <pane-id> -- --dangerously-bypass-approvals-and-sandbox --search --model gpt-6-luna --config 'model_reasoning_effort="high"'
 ```
 O comando aguarda o subagente estar interativo e pronto para receber entrada (`interactive_ready`).
+Confirme que o nome do agente iniciado está associado ao `pane-id` criado no
+passo anterior; só então envie a tarefa a esse nome. Nunca use `herdr agent
+prompt` para encaminhar a tarefa ao próprio agente principal.
 
 ### 4. Headless (exceção explícita)
 
@@ -139,6 +162,10 @@ que o Herdr aguarde sem limite curto:
 ```bash
 herdr agent prompt worker1 "Execute integralmente a tarefa X, valide os critérios e grave o relatório final em .looper/runs/<run-id>/subagent-result.md." --wait
 ```
+Esse comando deve apontar para o agente nativo nomeado e iniciado na pane
+dedicada. O agente principal apenas prepara e envia a instrução; não deve
+reformular a delegação como um prompt para si mesmo nem executar a tarefa no
+canal/pane principal como se fosse o subagente.
 O Herdr aguarda nativamente até `idle`, `done` ou `blocked`, sem loops de
 consulta. Não envie novos prompts para mandar o agente continuar ou finalizar
 enquanto ele estiver trabalhando.

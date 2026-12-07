@@ -7,7 +7,7 @@ Looper é um framework de controle de desenvolvimento orientado por testes. Ele 
 Use [`uv`](https://docs.astral.sh/uv/) para instalar a versão publicada. O mesmo comando, executado novamente, força a atualização do CLI instalado:
 
 ```bash
-uv tool install --force --refresh looper --from git+https://github.com/MasterA10/looper.git@main
+uv tool install --force --refresh looper --from git+https://github.com/MasterA10/stdd.git@main
 ```
 
 Em desenvolvimento local, dentro deste repositório, a instalação editável acompanha automaticamente as próximas alterações do checkout; não é necessário reinstalar a cada edição:
@@ -51,11 +51,15 @@ Os recursos internos da biblioteca Open Design são instalados como `SKILL-secon
 
 O init instala a skill `$playwright-testing` em `.agents/skills/playwright-testing/`. Ela documenta como criar testes E2E com Playwright, explorar e diagnosticar a aplicação com `npx playwright-cli`, confirmar a estrutura antes de automatizar e executar a regressão com `looper test --playwright`.
 
+O init também instala `$playwright-human-cursor` em `.agents/skills/playwright-human-cursor/`. Use-a para manter um cursor visível alinhado com os eventos reais do mouse Playwright, com trajetórias curvas opcionais e helpers reutilizáveis de clique e preenchimento.
+
 O init também instala a skill `$subagents` em `.agents/skills/subagents/`. Ela documenta a execução padrão na TUI nativa do Herdr, o envio de um único prompt inicial autônomo, a leitura curta de progresso somente sob demanda e a orquestração paralela por estados de ciclo de vida; o modo headless continua disponível quando solicitado explicitamente.
 
 O init também instala a skill `$resolve-bug` em `.agents/skills/resolve-bug/`. Ela delega a pesquisa, investigação, correção e testes a um subagente no `herdr`, que entrega um relatório Markdown temporário; o orquestrador lê somente esse relatório, valida o resultado, atualiza os Draws quando necessário e remove o arquivo ao final. Padrões técnicos reutilizáveis continuam sendo registrados em `.agents/conventions/`.
 
 O init também instala a skill-guia `$system-design` em `.agents/skills/system-design/`. Ela mantém o design system do projeto no `.looper/design.html` como uma landing page demonstrativa: as decisões de cor, tipografia, espaçamento, bordas, componentes, estados e acessibilidade aparecem aplicadas em exemplos reais, acompanhadas de explicações.
+
+O init também instala `$prototype` em `.agents/skills/prototype/`. Use-a para criar protótipos frontend navegáveis fora dos loops de backlog, mantendo os dados dinâmicos em um único JSON fake acessado pela função `get_mock_fake`.
 
 O init cria `.agents/conventions/` com um índice inicial. Uma convenção é uma orientação técnica específica, confirmada e reutilizável sobre como implementar ou manter código e infraestrutura, normalmente aprendida ao resolver um bug difícil ou uma implementação incomum. Documentações técnicas específicas e reutilizáveis, como contratos de APIs/apps externos e pré-condições de integrações, também ficam nessa pasta. Linguagem geral do sistema e regras de negócio não são convenções. Use a pasta por assunto, mantendo o `AGENTS.md` curto; o bloco gerenciado do `AGENTS.md` injeta automaticamente somente o catálogo de nomes, sem copiar caminhos ou conteúdo. O índice aponta para os arquivos, que o agente deve ler somente quando o assunto for relevante. Arquivos existentes são preservados pelo init. O `looper log` reconstrói esse catálogo a cada registro, incluindo convenções criadas depois do init. Quando uma convenção ou documentação alterar comportamento documentado, os Draws também devem ser atualizados.
 
@@ -66,7 +70,7 @@ Use `.looper/config.yaml` para editar as configurações do Looper. O arquivo ú
 Para substituir as skills de um projeto já existente pela versão mais recente publicada na `main`:
 
 ```bash
-uv tool install --force --refresh looper --from git+https://github.com/MasterA10/looper.git@main
+uv tool install --force --refresh looper --from git+https://github.com/MasterA10/stdd.git@main
 cd meu-projeto
 looper init . --all-integrations
 ```
@@ -111,6 +115,7 @@ $draw-system-level-3 Estruture o plano de execução cirúrgico (tasks de implem
 $static-analysis Analise dependências, complexidade, funções longas e segredos hardcoded.
 $system-design Crie e mantenha o Design System em .looper/design.html usando toda a estrutura e convenções do Open Design, extraindo exemplos da biblioteca local do Open Design.
 $playwright-testing Crie e diagnostique testes Playwright, explorando a aplicação com `npx playwright-cli` antes da automação quando possível.
+$playwright-human-cursor Use um cursor visível alinhado ao mouse real do Playwright e mantenha helpers compartilhados de interação.
 $backend-developer Implemente backend modular com logging transversal e integrações externas testadas.
 $implement-change Execute em loop as changes pendentes entregues por `looper backlog change`, leia o contexto real, implemente, teste e conclua cada ID.
 $resolve-bug Investigue e corrija um bug com plano validado, execução delegada, Draws atualizados e convenções reutilizáveis quando confirmadas.
@@ -181,13 +186,9 @@ O suporte nativo inicial cobre Python, JavaScript/TypeScript (incluindo JSX/TSX)
 
 Exceções devem ser específicas e temporárias. Cada item precisa informar uma `rule`, exatamente um alvo (`file`, `symbol_id` ou `lines`), `action` (`warning` ou `ignore`), `reason` e data `expires`. `warning` preserva o achado sem bloquear; `ignore` o retira dos indicadores ativos, mas mantém a evidência da exceção. Exceções expiradas bloqueiam a análise. Falhas do adapter, do contrato e segredos hardcoded não podem ser liberados por essa lista.
 
-O `looper log` registra diffs incrementais e ignora snapshots AppleDouble `._*` e arquivos históricos que não sejam UTF-8, evitando que metadados binários gerados pelo macOS interrompam o registro de uma execução.
+O `looper log` mede linhas adicionadas e removidas em relação ao último commit (`HEAD`) usando apenas a saída numérica do Git. Arquivos de código ainda não commitados são contados pelo número de linhas. São persistidos os totais e as contagens por arquivo, nunca patches nem conteúdo da codebase. Como a referência é `HEAD`, logs sucessivos antes de um novo commit podem repetir as mesmas contagens; sem um repositório Git com commit, os arquivos elegíveis são medidos em relação a uma base vazia.
 
-As runs relêem o `.gitignore` em tempo real em toda criação de snapshot. As
-regras atuais são aplicadas tanto aos arquivos presentes quanto à snapshot
-anterior, evitando falsos deletes quando um arquivo passa a ser ignorado. Se a
-regra for removida em uma execução posterior, o arquivo volta a ser considerado
-automaticamente.
+O `.gitignore` atual é aplicado a cada medição, incluindo caminhos já rastreados. Alterações ignoradas não entram nas contagens. Os snapshots lógicos dos Draws continuam separados para manter `looper draw diff`; o `looper init` remove snapshots antigos de conteúdo de código e patches textuais, preservando as métricas.
 
 Para revisar somente as alterações atuais dos JSONs lógicos dos Draws desde o último log, use:
 

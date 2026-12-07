@@ -715,9 +715,7 @@ def log_work(
         help="Tipo de trabalho em formato texto (bug, teste, implementacao, refactor).",
     ),
 ) -> None:
-    """Registra uma alteração de código com estatísticas do Git em .looper/runs.
-    Coleta flags de tipo e marca alterações incrementais grandes como retrabalho automaticamente.
-    """
+    """Registra tipo de trabalho e contagens numéricas de linhas em .looper/runs."""
     types: list[str] = []
     if bug:
         types.append("bug")

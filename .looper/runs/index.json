@@ -2,6 +2,56 @@
   "version": 1,
   "days": [
     {
+      "date": "2026-12-07",
+      "summary": "2026-12-07/2026-12-07_summary.json",
+      "snapshot": "2026-12-07/2026-12-07_snapshot.json",
+      "run_count": 12,
+      "last_run_id": "c7caa656733c4d049de6ecd8d3bc0701",
+      "test_report": "2026-12-07/2026-12-07_tests.json"
+    },
+    {
+      "date": "2026-11-13",
+      "summary": "2026-11-13/2026-11-13_summary.json",
+      "snapshot": "2026-11-13/2026-11-13_snapshot.json",
+      "run_count": 1,
+      "last_run_id": "03c78a44c250445cb913bd803cea1cd5",
+      "test_report": "2026-11-13/2026-11-13_tests.json"
+    },
+    {
+      "date": "2026-11-02",
+      "summary": "2026-11-02/2026-11-02_summary.json",
+      "snapshot": "2026-11-02/2026-11-02_snapshot.json",
+      "run_count": 1,
+      "last_run_id": "86648ea9a91b4ffe98506a5ce7c723c2"
+    },
+    {
+      "date": "2026-10-12",
+      "summary": "2026-10-12/2026-10-12_summary.json",
+      "snapshot": "2026-10-12/2026-10-12_snapshot.json",
+      "run_count": 1,
+      "last_run_id": "de8fb54f5cad4acf939818a41ff22f4f"
+    },
+    {
+      "date": "2026-10-09",
+      "summary": "2026-10-09/2026-10-09_summary.json",
+      "snapshot": "2026-10-09/2026-10-09_snapshot.json",
+      "run_count": 2,
+      "last_run_id": "b1732c91e06340d5a1c9269dba465468",
+      "test_report": "2026-10-09/2026-10-09_tests.json"
+    },
+    {
+      "date": "2026-10-06",
+      "test_report": "2026-10-06/2026-10-06_tests.json"
+    },
+    {
+      "date": "2026-09-30",
+      "summary": "2026-09-30/2026-09-30_summary.json",
+      "snapshot": "2026-09-30/2026-09-30_snapshot.json",
+      "run_count": 1,
+      "last_run_id": "59bf0f317c874238ad0f7d99117c3e19",
+      "test_report": "2026-09-30/2026-09-30_tests.json"
+    },
+    {
       "date": "2026-09-19",
       "summary": "2026-09-19/2026-09-19_summary.json",
       "snapshot": "2026-09-19/2026-09-19_snapshot.json",

@@ -11,6 +11,26 @@ transversal: deve tornar o comportamento explicável e não pode ser tratado com
 
 ## Contrato mínimo
 
+- Instrumente proativamente operações críticas sempre que criar ou alterar backend,
+  mesmo que o pedido não mencione logs. Considere críticas, no mínimo, pagamentos,
+  reembolsos e transferências; cadastro, ativação e alteração de contas; autenticação
+  e mudanças de acesso; criação, cancelamento e conclusão de pedidos; exclusões;
+  mudanças de estado irreversíveis; e chamadas externas com efeitos colaterais. Em
+  cada operação, registre eventos estruturados para tentativa/início, sucesso e falha
+  ou rejeição, incluindo a etapa e o resultado para permitir reconstruir o fluxo. Em
+  fluxos assíncronos, correlacione a solicitação inicial, callbacks, retries e resultado
+  final pelo mesmo correlation ID ou identificador equivalente.
+- Registre contexto de negócio mínimo e seguro para diagnosticar cada operação, como
+  identificador interno do recurso ou usuário, tipo da operação, estado anterior e novo
+  estado quando aplicável, valor e moeda quando necessários para conciliar pagamentos,
+  resultado, duração e referência externa não secreta. Nunca inclua números completos de
+  cartão ou conta, CVV, credenciais, tokens, dados de autenticação ou payloads pessoais
+  desnecessários. Prefira IDs e campos explicitamente permitidos a objetos completos.
+- Faça os logs de uma operação crítica tanto nos caminhos de sucesso quanto nos de
+  falha, inclusive validação rejeitada, timeout, retry e falha de dependência, sem
+  registrar a mesma etapa repetidamente em camadas diferentes. Logging não pode alterar,
+  confirmar ou reverter a transação de negócio; preserve a causa original se o destino
+  de logs falhar e use o fallback seguro configurado.
 - Use uma fachada/contrato único de logger; não espalhe `print`, `console.log`, SQL ou
   escrita direta em arquivo pela aplicação.
 - Mantenha exatamente quatro níveis: `error`, `warn`, `info` e `debug`.

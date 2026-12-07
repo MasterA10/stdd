@@ -18,7 +18,7 @@ Depois de detectar a stack, verificar `.looper/draws/` procurando ao menos um de
 Para instalar uma versão publicada no Git e colocar `looper` no `PATH`, usar `uv`:
 
 ```bash
-uv tool install --force --refresh looper --from git+https://github.com/MasterA10/looper.git@main
+uv tool install --force --refresh looper --from git+https://github.com/MasterA10/stdd.git@main
 ```
 
 Depois inicializar o repositório pelo caminho, sem copiar o pacote para dentro dele:
@@ -38,7 +38,7 @@ looper init . --integration claude --integration gemini
 looper init . --all-integrations
 ```
 
-O Codex usa `.agents/skills`, o Claude usa `.claude/skills` e o Gemini usa `.gemini/skills`. A instalação é local e idempotente; não instala o agente nem dependências da aplicação. O CLI pode ser instalado remotamente com `uv tool install --force --refresh looper --from git+https://github.com/MasterA10/looper.git@main`.
+O Codex usa `.agents/skills`, o Claude usa `.claude/skills` e o Gemini usa `.gemini/skills`. A instalação é local e idempotente; não instala o agente nem dependências da aplicação. O CLI pode ser instalado remotamente com `uv tool install --force --refresh looper --from git+https://github.com/MasterA10/stdd.git@main`.
 
 Depois do init, executar `looper setup`. Essa etapa descobre a linguagem e gera comandos específicos, como `npm test`, `go test ./...`, `cargo test`, `dotnet test`, `mvn test` ou `python -m pytest` somente quando a evidência local indicar essa stack. O núcleo não assume Python para projetos de outras linguagens.
 

@@ -16,6 +16,9 @@ Percorrer o backlog de telas (L2) até a conclusão da camada frontend, uma tela
 ```text
 looper backlog frontend
   -> ler o contexto da tela L2
+  -> consultar $preview-front-end, definir escopo e usar o meta prompt visual global
+  -> gerar uma prévia por tela/modal com requisitos específicos em bloco separado
+  -> aguardar aprovação explícita, implementar e iterar comparando a aplicação real
   -> consultar .looper/design.html e $system-design
   -> implementar a tela, seus estados visuais e os links/navegação de saída
   -> executar testes de interface/validações locais e looper test
@@ -97,7 +100,66 @@ testáveis.
 
 ## Recursos de Design e Frontend Obrigatórios
 
-Ao construir, refinar ou revisar telas e componentes:
+Antes de implementar telas novas ou fazer redesenhos visuais relevantes, siga
+`$preview-front-end` (`.agents/skills/preview-front-end/SKILL.md`). Prefixe cada
+pedido ao gerador com o meta prompt visual global em `.looper/preview-design-prompt.md`
+e acrescente depois um bloco separado com os requisitos específicos da tela/modal.
+Gere uma imagem por alvo incluído, apresente-as e aguarde aprovação explícita da
+pessoa usuária antes de implementar. Em mudanças amplas, confirme quais itens
+precisam de prévia. Imagens são temporárias e não devem ser versionadas. Não use
+navegador ou código para fabricá-las. Sem ferramenta de geração de imagens, pare e
+informe o bloqueio.
+
+Após a aprovação e a implementação, use Playwright para navegar pela aplicação e
+comparar cada tela e modal real com a imagem aprovada. Execute
+`npx playwright-cli snapshot` na tela e nos estados relevantes para conferir
+estrutura, conteúdo e acessibilidade; complemente o snapshot com screenshots da
+aplicação capturadas pelo suporte Playwright já adotado pelo projeto. Compare a
+captura e a prévia lado a lado, no mesmo viewport, rota, estado, rolagem e com
+conteúdo representativo equivalente. O snapshot estrutural não substitui a
+comparação visual.
+
+Faça ciclos de ajuste, captura e comparação até a implementação ficar
+praticamente idêntica à prévia aprovada. Revise proporções e posição dos blocos,
+largura e altura dos componentes, alinhamento, espaçamento, tipografia, cores,
+ícones, densidade de conteúdo e hierarquia das ações. Não conclua com diferenças
+visuais claras ainda corrigíveis. Preserve o Design System do projeto durante
+todas as iterações: fidelidade não autoriza fontes, cores, componentes ou estilos
+fora dos padrões. Se uma diferença for inevitável por uma limitação real da stack
+ou dos componentes aprovados, aproxime o resultado ao máximo e relate essa
+diferença específica.
+
+Use navegador e screenshots somente para inspecionar a interface implementada,
+nunca para fabricar as prévias iniciais. Mantenha as capturas temporárias fora dos
+artefatos versionados, salvo se o projeto já exigir evidências persistentes.
+
+### Revisor visual independente opcional
+
+Em telas de alta criticidade visual, quando as diferenças forem difíceis de
+resolver ou quando a pessoa pedir uma segunda avaliação, acrescente um subagente
+cuja única função seja validar visualmente. Leia `$subagents`
+(`.agents/skills/subagents/SKILL.md`) e use o Herdr com um agente nativo em pane
+visível. Peça autorização antes de iniciar se o pedido atual não tiver
+autorizado subagentes.
+
+O agente principal mantém toda a responsabilidade pela implementação. O
+validador recebe a prévia aprovada e o screenshot Playwright da rodada atual e
+devolve um parecer severo, objetivo e específico: diferenças por região,
+referência esperada, desvio observado, impacto e correção sugerida. Atribua ao
+validador somente essa revisão; ele não pode editar arquivos, implementar
+correções, alterar o Design System ou fabricar/retocar imagens. Peça uma
+conclusão explícita `aprovada` ou `precisa iterar`, sustentada pelas evidências.
+
+Inclua no prompt completo a tela/modal, rota, viewport, estado, conteúdo
+representativo e tokens/componentes pertinentes do projeto, junto dos dois
+artefatos visuais. Após receber o parecer, o agente principal decide e aplica as
+correções compatíveis com o Design System, faz nova captura e solicita outra
+revisão independente. Continue até o revisor não apontar desvios claros e a
+interface ficar praticamente idêntica à prévia. Se a orquestração Herdr não
+estiver disponível, faça a comparação no agente principal e registre a
+limitação.
+
+Depois da aprovação, ao construir, refinar ou revisar telas e componentes:
 1. **`.looper/design.html`**: Consulte e respeite obrigatoriamente identidade visual, tokens de tipografia, paleta de cores, espaçamentos, estados e contraste definidos no projeto segundo as convenções do Open Design.
 2. **`$system-design` (`.agents/skills/system-design/SKILL.md`)**: Consulte tokens, estrutura de 9 seções do Open Design, padrões de componentes, hierarquia visual e decisões de acessibilidade documentadas no projeto e na biblioteca do Open Design.
 

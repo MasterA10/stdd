@@ -39,7 +39,7 @@ class RunResult:
 
 @dataclass
 class RunDiffSnapshot:
-    """Contagens resumidas da execução mantidas junto ao estado de comparação."""
+    """Contagens por arquivo e métricas de Draw da execução, sem código fonte."""
 
     run_id: str
     timestamp: str
@@ -64,7 +64,6 @@ class RunLogEntry:
     diff_stats: dict[str, Any] = field(default_factory=dict)
     checkpoint: bool = False
     detailed_files: list[dict[str, Any]] = field(default_factory=list)
-    workspace_snapshot: dict[str, list[str]] = field(default_factory=dict)
     draw_diff_stats: dict[str, Any] = field(default_factory=dict)
     draw_diffs: list[dict[str, Any]] = field(default_factory=list)
     draw_snapshot: dict[str, list[str]] = field(default_factory=dict)
@@ -75,13 +74,12 @@ class RunLogEntry:
         """
         data = asdict(self)
         data.pop("detailed_files", None)
-        data.pop("workspace_snapshot", None)
         data.pop("draw_diffs", None)
         data.pop("draw_snapshot", None)
         return data
 
     def write(self, directory: Path) -> Path:
-        """Acumula a execução no summary e no snapshot únicos da pasta do dia.
+        """Acumula a execução no summary e no registro de contagens/Draws do dia.
         Mantém cada run_id e seus detalhes em ordem de gravação, sem criar arquivos por execução.
         """
         try:
@@ -117,7 +115,6 @@ class RunLogEntry:
         )
         snapshot_data["run_count"] = len(snapshot_data["runs"])
         snapshot_data["last_run_id"] = self.run_id
-        snapshot_data["workspace_snapshot"] = self.workspace_snapshot
         snapshot_data["draws_snapshot"] = self.draw_snapshot
         snapshot_file.write_text(
             json.dumps(snapshot_data, indent=2, ensure_ascii=False) + "\n",

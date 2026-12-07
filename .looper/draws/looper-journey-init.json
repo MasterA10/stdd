@@ -144,6 +144,20 @@
           "answer": "O bloco gerenciado ignora o conteúdo de .agents por padrão, reabre somente .agents/skills para preservar skills locais, mantém .agents/conventions versionável e reabre .looper/runs para preservar evidências; a sincronização é idempotente.",
           "status": "done",
           "source": "feature"
+        },
+        {
+          "id": 7,
+          "prompt": "Como o init instala a skill playwright-human-cursor para projetos novos e já inicializados?",
+          "answer": "A skill é distribuída como template principal em templates/agents e sincronizada em .agents/skills/playwright-human-cursor durante cada looper init. Ela orienta o uso de mouse Playwright real com cursor visível e helpers compartilhados.",
+          "status": "done",
+          "source": "feature"
+        },
+        {
+          "id": 8,
+          "prompt": "Como o init instala e define o escopo da skill prototype?",
+          "answer": "A skill é sincronizada do template para .agents/skills/prototype. Ela cria protótipos frontend navegáveis fora dos loops de backlog, centralizando dados dinâmicos em um JSON fake acessado somente por get_mock_fake; interações permanecem locais, sem backend.",
+          "status": "done",
+          "source": "feature"
         }
       ]
     },

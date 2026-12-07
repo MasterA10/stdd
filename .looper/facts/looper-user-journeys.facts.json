@@ -138,7 +138,9 @@
         "src/looper/core.py"
       ],
       "tests": [],
-      "unresolved": [],
+      "unresolved": [
+        "looper.core.get_incremental_diff_stats"
+      ],
       "suggestions": []
     },
     "6": {

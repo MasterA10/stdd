@@ -110,4 +110,3 @@ Teste constraints, queries críticas, autorização no acesso a registros, trans
 concorrência relevante, migrações em banco limpo e existente, rollback/backfill e
 falhas de conexão/timeouts. Use fixtures determinísticas e dados não sensíveis; confirme
 que testes não dependem da ordem ou do estado residual de outra execução.
-
