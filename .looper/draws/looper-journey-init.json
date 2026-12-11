@@ -88,6 +88,62 @@
       "label": "Instalar skills e instruções",
       "group": 2,
       "description": "Copia e sincroniza sempre os templates atuais e os recursos auxiliares, mantendo a skill mock-server com pesquisa oficial obrigatória, convenção específica por provedor, ordem explícita das chamadas, pré-condições entre recursos, ativação de webhooks e recebimento validado; arquivos SKILL.md internos do Open Design são distribuídos como SKILL-secondary.md para busca explícita sem registro automático, inclusive em projetos já inicializados. Cria .agents/conventions/README.md sem sobrescrever convenções do projeto e atualiza AGENTS.md. O contrato de subagentes usa Herdr com TUI e agentes/hooks nativos em pane visível, evita leitura incremental do output e consome somente um artefato final Markdown. Na skill resolve-bug, o subagente pesquisa, investiga, corrige e testa ponta a ponta, grava um relatório Markdown temporário em .looper/runs/<run-id>/ e o orquestrador lê esse relatório uma vez e o remove. Arquivos específicos de outros agentes só são instalados quando a integração é solicitada explicitamente. O contrato de instruções mantém o AGENTS.md curto, orienta a leitura da convenção relevante e exige Draws vivos e atualizados.",
+      "questions": [
+        {
+          "id": 1,
+          "type": "open",
+          "prompt": "Que orientação o AGENTS.md injetado deve dar sobre testes de regressão?",
+          "answer": "Ao alterar comportamento executável, criar ou atualizar testes automatizados que protejam fluxos, regras ou contratos críticos; correções de bugs devem incluir um caso que reproduza a falha. Preferir testes úteis para o funcionamento real do app e evitar casos redundantes, frágeis, triviais ou feitos apenas para elevar cobertura."
+        },
+        {
+          "id": 2,
+          "type": "open",
+          "prompt": "Qual é o papel da skill global-design na inicialização do Looper?",
+          "answer": "O init distribui global-design como orientação universal para interfaces, aplicada junto ao system-design específico do projeto. Sua primeira regra exige ícones de bibliotecas e proíbe SVG manual, exceto quando o usuário pedir explicitamente."
+        },
+        {
+          "id": 3,
+          "type": "open",
+          "prompt": "Que padrão global vale para campos de pesquisa e seleção?",
+          "answer": "Use componentes compartilhados com tokens e aparência customizada, nunca controles ou listas nativos sem estilo do site. Preserve estados e rolagem do dropdown, sugestões, teclado, acessibilidade e envio correto do valor do formulário."
+        },
+        {
+          "id": 4,
+          "type": "open",
+          "prompt": "Que padrão global vale para campos, ícones e conteúdo próximo?",
+          "answer": "Campos de texto, pesquisa e seleção seguem os tokens e componentes do site. Use alguns ícones significativos de biblioteca, em especial junto a CTAs importantes, sem excesso ou ausência quando ajudarem; evite repetir a mesma mensagem em componentes próximos."
+        },
+        {
+          "id": 5,
+          "type": "open",
+          "prompt": "Que padrões globais valem para imagens e CTAs importantes?",
+          "answer": "Otimize formato e compressão de imagens sem degradar visualmente os detalhes; WebP é um bom padrão para fotos quando compatível. CTAs importantes recebem hover sutil, geralmente com leve mudança de cor, sem deslocamento de layout e com foco visível e movimento reduzido respeitados."
+        },
+        {
+          "id": 6,
+          "type": "open",
+          "prompt": "Que orientação global vale para placeholders e validação no front-end?",
+          "answer": "Use placeholders como dica de formato, mantendo rótulos visíveis. Valide cedo formatos conhecidos em campos estratégicos e mostre erro claro para dados obviamente inválidos, como um e-mail sem @, sem rejeitar entradas válidas por excesso de restrição."
+        },
+        {
+          "id": 7,
+          "type": "open",
+          "prompt": "Como os campos devem mostrar foco?",
+          "answer": "Todos os campos de texto e seleção destacam a própria borda com o token de cor de foco do Design System, de forma consistente para mouse e teclado, sem outline, sombra externa ou contorno adicional."
+        },
+        {
+          "id": 8,
+          "type": "open",
+          "prompt": "Como devem se comportar as áreas de texto?",
+          "answer": "As áreas de texto crescem automaticamente conforme o conteúdo, sem alça de redimensionamento manual ou rolagem interna enquanto se expandem."
+        },
+        {
+          "id": 9,
+          "type": "open",
+          "prompt": "Como alinhar informação semelhante em cards repetidos quando um valor quebra linha?",
+          "answer": "Equalize a altura somente entre cards na mesma linha visual. Cada linha se dimensiona pela necessidade do maior conteúdo nela, sem levar o espaço extra para a linha seguinte. Em telas estreitas, aplique isso apenas aos itens que compartilham a mesma linha no breakpoint atual."
+        }
+      ],
       "code_refs": [
         {
           "file": "src/looper/core.py",

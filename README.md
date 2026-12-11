@@ -57,7 +57,7 @@ O init também instala a skill `$subagents` em `.agents/skills/subagents/`. Ela 
 
 O init também instala a skill `$resolve-bug` em `.agents/skills/resolve-bug/`. Ela delega a pesquisa, investigação, correção e testes a um subagente no `herdr`, que entrega um relatório Markdown temporário; o orquestrador lê somente esse relatório, valida o resultado, atualiza os Draws quando necessário e remove o arquivo ao final. Padrões técnicos reutilizáveis continuam sendo registrados em `.agents/conventions/`.
 
-O init também instala a skill-guia `$system-design` em `.agents/skills/system-design/`. Ela mantém o design system do projeto no `.looper/design.html` como uma landing page demonstrativa: as decisões de cor, tipografia, espaçamento, bordas, componentes, estados e acessibilidade aparecem aplicadas em exemplos reais, acompanhadas de explicações.
+O init também instala `$global-design`, com princípios visuais universais para todos os projetos, e `$system-design`, que mantém o design system específico do projeto em `.looper/design.html` como uma landing page demonstrativa: decisões de cor, tipografia, espaçamento, bordas, componentes, estados e acessibilidade aparecem aplicadas em exemplos reais, acompanhadas de explicações.
 
 O init também instala `$prototype` em `.agents/skills/prototype/`. Use-a para criar protótipos frontend navegáveis fora dos loops de backlog, mantendo os dados dinâmicos em um único JSON fake acessado pela função `get_mock_fake`.
 
