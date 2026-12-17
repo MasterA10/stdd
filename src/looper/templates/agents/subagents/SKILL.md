@@ -57,7 +57,7 @@ agente principal.
 > - No **Agy**, nunca esqueça da flag `--dangerously-skip-permissions`.
 > - No **Claude**, use `--dangerously-skip-permissions`.
 
-Escolha o agente e o modelo antes de iniciar. Quando o usuário não informar outro modelo, use `gpt-5.6-luna` (Luna Medium) para Codex. Para Gemini, use o CLI `agy` com `--model gemini-3.8-flash --effort low`. Para os demais agentes, mantenha o modelo explicitamente configurado ou remova a opção conforme o contrato local; não troque silenciosamente de provedor.
+Escolha o agente e o modelo antes de iniciar. Quando o usuário não informar outro modelo, use `gpt-6-luna` com esforço `high` para Codex. Ative busca web com `--search` quando ela for necessária. Para Gemini, use o CLI `agy` com `--model gemini-3.8-flash --effort low`. Para os demais agentes, mantenha o modelo explicitamente configurado ou remova a opção conforme o contrato local; não troque silenciosamente de provedor. Confira o identificador atual na [documentação oficial de modelos GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna).
 
 Codex, em modo não interativo:
 
@@ -94,17 +94,39 @@ Os nomes e flags acima são contratos de CLI, não texto livre. Antes de executa
 
 O Herdr é o gerenciador de workspace e terminal padrão para subagentes. Não são necessários scripts intermediários nem barreiras manuais: o Herdr oferece controle de painéis, detecção de ciclo de vida de agentes e sincronização bloqueante nativa.
 
-### 1. Inspecionar o ambiente
+### 1. Inspecionar o ambiente e localizar a pane de origem
 Antes de disparar subagentes, confirme o status do Herdr e os agentes em execução:
 ```bash
 herdr status
 herdr agent list
 ```
 
-### 2. Criar painel dedicado (sem roubar foco)
-Crie um painel preservando o diretório de trabalho e mantendo o foco do usuário inalterado:
+Resolva explicitamente a pane do agente principal antes de criar outra. Se o
+processo tiver `HERDR_PANE_ID`, valide esse ID com `herdr pane get`. Fora de uma
+pane, `--current` pode apontar para a pane atualmente focada na interface do
+Herdr, que pode pertencer a outra workspace. Nesse caso, localize o agente
+principal em `herdr agent list` pelo diretório de trabalho exato (`cwd == "$PWD"`)
+e estado `working`; aceite somente uma correspondência. Use o `pane_id` dessa
+entrada. Se houver zero ou mais de uma correspondência, pare e peça a seleção
+explícita da pane; não escolha a pane focada como substituta.
+
+Exemplo de resolução quando `HERDR_PANE_ID` não estiver disponível:
 ```bash
-herdr pane split --current --direction right --cwd "$PWD" --no-focus
+herdr agent list | jq -r --arg cwd "$PWD" '
+  [.result.agents[] | select(.cwd == $cwd and .agent_status == "working")]
+  | if length == 1 then .[0].pane_id else empty end
+'
+```
+Se o resultado estiver vazio, a resolução é ambígua ou a ferramenta não expõe
+JSON compatível com esse exemplo; inspecione `herdr agent list` e solicite o
+`pane_id` correto antes de continuar.
+
+### 2. Criar painel dedicado (sem roubar foco)
+Passe o ID resolvido da pane de origem como argumento posicional. Não use
+`--current` para contornar ausência de contexto: ele pode selecionar a pane
+focada globalmente, e não a pane do agente que está executando esta tarefa.
+```bash
+herdr pane split <source-pane-id> --direction right --cwd "$PWD" --no-focus
 ```
 > O comando retorna um JSON contendo `.result.pane.pane_id` (por exemplo, `"w1:p2"`).
 
@@ -121,10 +143,16 @@ objetivo, os critérios de aceite, os testes e o caminho do artefato final:
 # Exemplo Agy com TUI, modo YOLO e modelo:
 herdr agent start worker1 --kind agy --pane <pane-id> -- --dangerously-skip-permissions --model gemini-3.8-flash --effort low
 
-# Exemplo Codex com TUI e modo YOLO:
-herdr agent start worker1 --kind codex --pane <pane-id> -- --dangerously-bypass-approvals-and-sandbox --model gpt-5.6-luna
+# Exemplo Codex com TUI, busca web, GPT-6 Luna em esforço alto e modo YOLO:
+herdr agent start worker1 --kind codex --pane <pane-id> -- --dangerously-bypass-approvals-and-sandbox --search --model gpt-6-luna --config 'model_reasoning_effort="high"'
 ```
 O comando aguarda o subagente estar interativo e pronto para receber entrada (`interactive_ready`).
+Se `agent start` informar que a pane não está em um prompt de shell, confirme
+com `herdr pane get <pane-id>` e `herdr pane process-info <pane-id>` que o ID é
+o retornado por `pane split` e aguarde a nova pane chegar ao prompt interativo;
+então repita `agent start` nesse mesmo ID. Não tente iniciar o agente na pane
+de origem ou na pane atualmente focada. Se a falha persistir, registre a
+mensagem e interrompa a delegação.
 
 ### 4. Headless (exceção explícita)
 

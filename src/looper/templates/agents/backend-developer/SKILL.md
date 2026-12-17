@@ -22,6 +22,9 @@ Quando uma mudança atravessar mais de uma capacidade, consulte todas as skills 
 antes de desenhar a solução. A skill central continua responsável pela composição do backend,
 fronteiras entre camadas, integrações externas e validação ponta a ponta.
 
+Para qualquer alteração de backend, consulte `$backend-logging` como fonte principal do
+contrato de logs e registre contexto suficiente para diagnosticar operações e falhas.
+
 ## Resultado esperado
 
 Entregue backend observável, modular, testável e seguro. Separe entrada/controller, caso de
@@ -38,7 +41,7 @@ integrações. Mantenha uma única fonte de verdade para cada comportamento comp
 
 Evite criar ou ampliar arquivos de backend acima de 300 linhas. Isso é uma orientação de
 modularidade, não um limite absoluto de qualidade nem uma validação estática aplicada pelo
-`looper test`.
+`looper test` uma vez ao final do fluxo, se a suíte completa equivalente ainda não tiver passado após a última alteração. Durante a implementação, rode testes focados e suítes afetadas; reutilize evidências válidas e evite repetir a mesma suíte via Looper.
 
 ## Integrações e APIs externas
 

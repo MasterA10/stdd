@@ -1,11 +1,18 @@
 ---
 name: draw-improve
-description: Identifica lacunas arquiteturais em um Draw existente por meio de perguntas, abre somente as perguntas necessárias para lacunas descobertas depois e, após a clarificação, aplica as respostas e enriquece os nós correspondentes com o contexto consolidado.
+description: "Revisa um Draw quando há pedido explícito de melhoria arquitetural ou encaminhamento claro; não é necessária para a manutenção rotineira dos Draws durante implementação."
 ---
 
 # Draw Improve
 
 ## Responsabilidade
+
+Use esta skill quando o usuário solicitar revisar ou aprimorar um Draw, ou quando
+uma tarefa de Draw direcionar claramente a revisão arquitetural. Não a invoque para
+manutenção rotineira do desenho durante uma implementação: nesse caso, atualize os
+Draws diretamente. Perguntas e respostas no Draw são documentação; responda com base
+em fatos do pedido, do desenho e da codebase. Só consulte o usuário quando uma decisão
+necessária não puder ser inferida.
 
 O `$draw-improve` trabalha em duas fases explícitas:
 
@@ -119,13 +126,13 @@ Perguntas marcadas com `@looper` pertencem exclusivamente ao `$draw-interaction`
 
 O desenho não autoriza alteração direta de produção.
 
-- `$test-application` deve ler o Draw aprovado, propor a cobertura completa e criar os testes aprovados em estado verificável.
-- `$implement-backend` (e `$implement-frontend`) permanecem responsáveis pela produção nos loops específicos; a skill de teste não altera produção sem aprovação explícita.
-- Não pular a etapa de testes nem tratar Draw aprovado como teste aprovado.
+- A melhoria documental não inicia automaticamente testes ou implementação. Use `$test-application` somente se o usuário iniciar um loop de implementação/teste baseado em Draws; nesse loop, ela lê o Draw aprovado e prepara a cobertura.
+- `$implement-backend`, `$implement-frontend` e `$implement-change` pertencem exclusivamente aos loops específicos entregues pelo cursor; uma mudança comum continua sendo implementada diretamente após atualizar o Draw.
+- Quando o loop de implementação/teste estiver ativo, não pular a etapa de testes nem tratar Draw aprovado como teste aprovado.
 
 ## Regras do ciclo interativo
 
-Uma melhoria pode, quando autorizada e comprovada, criar ou alterar nós, conexões, grupos e referências no ponto arquitetural correto; não fica limitada a perguntas. Erros são condicionais (`se`/`ou`), validações antecedem efeitos e funcionalidades planejadas permanecem terminais no grupo `Não implementado`. Após aplicar, use `$test-application` para propor e validar a cobertura antes de produção e registre a alteração com `looper log`.
+Uma melhoria pode, quando autorizada e comprovada, criar ou alterar nós, conexões, grupos e referências no ponto arquitetural correto; não fica limitada a perguntas. Erros são condicionais (`se`/`ou`), validações antecedem efeitos e funcionalidades planejadas permanecem terminais no grupo `Não implementado`. Após aplicar, registre a alteração com `looper log`; encaminhe para `$test-application` somente se o usuário iniciar um loop de implementação/teste baseado em Draws.
 
 ## Encerramento
 
@@ -137,4 +144,4 @@ Informar:
 - nós, relações, grupos ou subdesenhos adicionados/alterados, quando houver aplicação;
 - o que ficou deliberadamente fora;
 - comando ou URL para revisão visual;
-- próxima opção: responder a sessão, revisar manualmente, chamar `$draw-improve` novamente, seguir com `$test-application` ou iniciar o loop de implementação apropriado.
+- próxima opção: responder a sessão, revisar manualmente, chamar `$draw-improve` novamente ou iniciar um loop de implementação baseado em Draws (que usará `$test-application` dentro desse loop).

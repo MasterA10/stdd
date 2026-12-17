@@ -59,12 +59,9 @@ export default defineConfig({
 });
 ```
 
-Registre a suíte no `.looper/config.yaml`/`.looper/config.json` com `type: playwright`. Ela fica fora da execução padrão e só roda com:
+Registre a suíte no `.looper/config.yaml`/`.looper/config.json` com `type: playwright`. Ela fica fora da execução padrão. Para cada revisão de código, escolha uma forma de executar a suíte completa: `npx playwright test --headed` para diagnóstico direto ou `looper test --playwright` para o relatório integrado. Não execute ambas em sequência quando cobrem os mesmos testes.
 
-```bash
-npx playwright test --headed
-looper test --playwright
-```
+Durante as iterações, rode somente os testes focados nas alterações. Quando a suíte completa já terminou depois da última mudança, reutilize o resultado e não a repita via Looper. Se houver mudanças posteriores, execute de novo apenas a cobertura afetada e faça uma única execução completa no final.
 
 ## Implementação da jornada
 
@@ -117,8 +114,10 @@ Para L3, prefira os testes de unidade/integração/API apropriados para regras, 
 Leia o Draw e seus `code_refs` quando existirem, explore o fluxo quando isso ajudar, implemente o teste no diretório de testes do projeto, associe o nó ao arquivo e aos símbolos do teste quando a task for de implementação de testes e execute:
 
 ```bash
-npx playwright test --headed
-looper test --playwright
+looper test --playwright  # use se a suíte completa ainda não foi executada na revisão atual
 ```
+
+Se `npx playwright test --headed` já concluiu a mesma suíte após a última alteração,
+considere essa execução como a validação final e não rode o alias acima para repeti-la.
 
 Se a skill for usada em `looper backlog test`, altere somente testes/fixtures autorizados, preserve produção, registre a evidência e conclua somente o ID recebido. Se a navegação revelar uma divergência do Draw, documente a evidência e não ajuste o teste para mascarar a aplicação.

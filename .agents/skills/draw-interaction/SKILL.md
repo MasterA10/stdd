@@ -1,9 +1,16 @@
 ---
 name: draw-interaction
-description: Interpreta perguntas e tarefas marcadas nos Draws, respondendo com evidências ou executando a correção na codebase.
+description: "Interpreta marcações explícitas (@looper/@developer) ou tarefas do Draw com evidências; não é necessária para alterações comuns de código."
 ---
 
 # Draw Interaction
+
+Use esta skill somente quando houver uma marcação ou tarefa explícita no Draw
+(como `@looper` ou `@developer`) ou quando o usuário pedir para interpretar essa
+marcação. Não a use para alterações comuns de código só porque existe um Draw; nesse
+caso, mantenha o Draw diretamente consistente com o comportamento implementado.
+Perguntas no Draw são registros Q&A e devem ser respondidas com evidências disponíveis;
+não peça resposta ao usuário apenas por existir uma pergunta no JSON.
 
 ## Responsabilidade
 
@@ -60,7 +67,7 @@ As respostas preenchidas permanecem no Draw como histórico, inclusive `false` e
 - Execute o fluxo apropriado: pedidos do ícone de loop usam `$implement-change`/`looper backlog change`; demais tarefas usam `looper backlog task`. Se `backlog task` retornar `backlog-test-required`, execute `looper backlog test` e crie somente os testes antes de voltar à implementação.
 - Leia os testes existentes e identifique exatamente o caminho, regra, estado, validação ou erro que falta.
 - Edite a codebase dentro do escopo do nó para implementar o comportamento. Adicione ou ajuste teste de regressão quando necessário, sem enfraquecer asserções ou pré-calcular resultados.
-- Execute os testes específicos, a suíte da área e `looper test` antes de concluir.
+- Durante as alterações, execute somente os testes específicos e as suítes afetadas. Faça uma execução completa no fim do fluxo; se cobertura completa equivalente já passou após a última mudança, reutilize essa evidência e não a repita via `looper test`.
 - Conclua somente o ID retornado, usando `looper backlog complete <task-id>`, e registre o trabalho com `looper log`.
 - Se houver conflito entre Draw, testes e contrato, pare e informe o conflito; não escolha silenciosamente uma interpretação.
 

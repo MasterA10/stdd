@@ -38,4 +38,4 @@ The click helper should move to the locator's visible center, then use `page.mou
 
 ## Validation
 
-Check JavaScript syntax, run the project's relevant Playwright journey when the local application is available, and run the repository's required `looper test`. Confirm that hover, click, and field focus still target the same elements and that no direct database or artificial HTTP shortcuts were added to UI tests.
+Check JavaScript syntax and run the focused Playwright journey when the local application is available. Run the full suite once at the end of the flow; if the equivalent full Playwright suite already passed after the last code or test change, reuse that evidence instead of running it again through `looper test`. Confirm that hover, click, and field focus still target the same elements and that no direct database or artificial HTTP shortcuts were added to UI tests.

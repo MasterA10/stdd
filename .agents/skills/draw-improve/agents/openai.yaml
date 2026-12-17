@@ -1,6 +1,6 @@
 interface:
   display_name: "Draw Improve"
-  short_description: "Evolui desenhos de arquitetura em ciclos curtos"
-  default_prompt: "Use $draw-improve para revisar e evoluir incrementalmente o desenho atual."
+  short_description: "Revisa Draw quando o pedido pede melhoria arquitetural"
+  default_prompt: "Use $draw-improve somente quando a solicitação pedir revisão ou melhoria de um Draw."
 policy:
   allow_implicit_invocation: true

@@ -443,6 +443,8 @@ então[A análise complementa os runners.] -> Nó 3 — Analisar estática e ras
 ### Código
 - `src/looper/core.py::looper.core.execute_test_suite`
 Dependências: looper.core.run_tests
+### Decisões
+- Como evitar repetir a mesma suíte de testes durante um fluxo de alterações? — Durante a implementação, execute somente os testes focados nas mudanças pequenas e deixe a suíte completa para uma única execução final. Confira os comandos já executados na revisão atual: se a mesma suíte completa já terminou após a última alteração, inclusive via npx playwright test, não a repita com looper test ou looper test --playwright. Se houver novas alterações, rode apenas os testes afetados e faça uma única execução completa no final.
 
 ### Nó 3 — Analisar estática e rastreabilidade
 O adapter gera símbolos, dependências e métricas; fatos de rastreabilidade são atualizados.

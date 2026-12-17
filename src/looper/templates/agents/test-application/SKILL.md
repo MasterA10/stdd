@@ -1,15 +1,16 @@
 ---
 name: test-application
-description: "Lê o fluxo completo do Draw e da aplicação, propõe um plano de testes observável, confirma o escopo com o usuário e implementa cobertura de L2/L3 — incluindo jornadas e estados com Playwright, persistência, integração e API."
+description: "No loop de implementação/teste baseado em Draws, planeja e implementa cobertura observável de L2/L3, incluindo jornadas com Playwright, persistência, integração e API."
 ---
 
 # Test Application
 
-Use esta skill quando o usuário quiser descobrir o que testar, revisar a cobertura,
-criar um plano de testes ou implementar testes para um fluxo da aplicação. Ela atende
-interações comuns e também pode ser usada quando um backlog entregar um nó; não depende
-de `looper backlog test`, não exige que o usuário conheça os IDs do Draw e não executa
-`backlog complete` automaticamente.
+Use esta skill somente no loop de implementação/teste orientado por Draws, incluindo
+quando o cursor entregar uma task de testes ou um nó de implementação. Não a use para
+pedidos comuns e isolados de criação ou revisão de testes; nesses casos, consulte
+diretamente os Draws pertinentes, o runner e as convenções do projeto e execute os
+testes dentro do escopo solicitado. A skill não depende de o usuário conhecer os IDs
+do Draw e não executa `backlog complete` automaticamente.
 
 ## Resultado esperado
 
@@ -21,7 +22,7 @@ ler árvore do Draw e code_refs
   -> propor plano de testes e perguntar o que precisa de confirmação
   -> aguardar aprovação/ajustes do usuário
   -> implementar os testes escolhidos
-  -> executar testes focados e looper test
+  -> executar testes focados durante as alterações e a suíte completa uma vez no final
   -> corrigir o próprio teste/fixture/harness quando necessário
   -> relatar cobertura, evidências, falhas e limitações
 ```
@@ -35,6 +36,14 @@ O comando `looper test` não executa Playwright por padrão; para uma validaçã
 use explicitamente `looper test --playwright`. A ausência da flag não significa
 que o teste foi esquecido: ele deve aparecer como `not_executed` com o motivo
 `playwright_opt_in_required`.
+
+Evite executar a mesma cobertura mais de uma vez na revisão atual. Durante a
+implementação rode somente os testes focados nas mudanças; depois rode a suíte
+completa uma vez, ao concluir o plano. Se `npx playwright test` já executou a
+mesma suíte completa após a última alteração, não a repita com
+`looper test --playwright`; use o resultado existente. Se houver mudanças
+posteriores, rode apenas os testes afetados e faça uma única validação completa
+no final.
 
 ## Leitura e descoberta
 
@@ -170,8 +179,11 @@ Não comece a implementação sem aprovação do plano. Uma confirmação curta 
 
 ## Validação e rastreabilidade
 
-- Execute o teste focado, a suíte afetada e `looper test` antes de concluir. Falha de
-  ambiente, contrato ou cenário é `blocked`/`not_executed`, nunca sucesso.
+- Durante alterações, execute somente os testes focados e as suítes afetadas.
+  Execute a suíte completa uma vez após todas as mudanças; se uma execução
+  completa equivalente já passou na revisão atual, reutilize-a em vez de repetir
+  via `looper test`. Falha de ambiente, contrato ou cenário é
+  `blocked`/`not_executed`, nunca sucesso.
 - Quando houver navegador, execute o fluxo exploratório com `playwright-cli` e a suíte
   automatizada com Playwright; quando houver banco, prove a persistência com o estado
   real ou deixe o cenário explicitamente não executado com a pré-condição ausente.
@@ -214,12 +226,11 @@ associar cada teste ao símbolo real correspondente.
 Não reduz a cobertura à interface: esta é uma regra para fluxos completos.
 
 Mantenha memória contextual seletiva: registre somente decisões aceitas, não hipóteses,
-IDs temporários, logs ou segredos. Se `backlog.test_loop_enabled: false`, a skill ainda
-pode ser chamada como interação comum; apenas não deve fingir que um gate de backlog foi
-executado.
-
-Esta skill não pertence exclusivamente a um loop de implementação; ela pode conduzir
-testes em uma interação comum.
+IDs temporários, logs ou segredos. Se `backlog.test_loop_enabled: false`, a skill pode
+continuar sendo usada no loop de implementação/teste baseado em Draws, mas não deve
+fingir que uma fase de testes do backlog foi executada. Em pedidos comuns, implemente
+ou ajuste testes diretamente com os runners e convenções existentes, sem acionar esta
+skill.
 
 ## Relato final
 

@@ -108,9 +108,9 @@
     },
     {
       "id": 6,
-      "label": "$create-tests",
+      "label": "$test-application",
       "group": 3,
-      "description": "Transforma jornadas e desenhos em testes executáveis vermelhos, sem alterar código de produção; trata folhas não implementadas como escopo ausente.",
+      "description": "Planeja e implementa testes para fluxos descritos em Draws somente durante o loop de implementação/teste; trata folhas não implementadas como escopo ausente e não altera produção.",
       "code_refs": [
         {
           "file": "src/looper/core.py",
@@ -122,7 +122,7 @@
       "id": 7,
       "label": "$implement",
       "group": 3,
-      "description": "Implementa produção guiada por testes, preserva contratos e qualidade, valida a prévia visual das telas L2 e associa símbolos reais às mudanças antes de atualizar o Draw correspondente.",
+      "description": "Roteia tasks do cursor para skills implement específicas; em pedidos comuns atualiza Draws e convenções antes de implementar, enquanto protótipos evoluem e sincronizam os Draws ao longo das decisões aceitas.",
       "code_refs": [
         {
           "file": "src/looper/core.py",
@@ -161,6 +161,24 @@
           "type": "open",
           "prompt": "Como incluir um revisor visual independente no ciclo de comparação da interface?",
           "answer": "Quando solicitado ou autorizado para uma tela de alta criticidade visual, leia $subagents e orquestre via Herdr um subagente nativo em pane visível cuja única função seja comparar a prévia aprovada ao screenshot atual e entregar um parecer rigoroso, com divergências e correções objetivas. O subagente não altera código ou Design System. O agente principal aplica os ajustes, captura novamente e pede nova revisão até a tela ficar praticamente idêntica; sem autorização, peça antes de iniciar. Se Herdr não estiver disponível, o principal valida e relata essa limitação."
+        },
+        {
+          "id": 5,
+          "type": "open",
+          "prompt": "Como tornar repetíveis as tarefas operacionais que o projeto já indica que voltarão a ocorrer?",
+          "answer": "Consulte $script-reuse: primeiro use o ponto de entrada existente; se ainda não houver automação e a tarefa for recorrente, crie um script shell ou Python ou um comando/CLI no padrão do projeto. Builds, deploys e preparação repetida devem ter execução documentada, parâmetros validados e falhas visíveis. Deploy exige alvo explícito e autorização própria. Para tarefas determinísticas recorrentes no navegador autenticado, avalie automação por ferramenta oficial ou Playwright MCP e pergunte ao usuário se autoriza tentar criar um script reutilizável antes de começar; isso não presume que scripts de navegador são proibidos nem autoriza executar mutações externas."
+        },
+        {
+          "id": 6,
+          "type": "open",
+          "prompt": "Onde as skills de backend devem buscar o contrato detalhado de logging?",
+          "answer": "Em `$backend-logging`. As skills `$backend-developer` e `$backend-database-persistence` apontam para ela e destacam apenas o contexto de logging da operação, sem duplicar o contrato principal."
+        },
+        {
+          "id": 7,
+          "type": "open",
+          "prompt": "Quando usar as skills implement, test-application e draw-*?",
+          "answer": "Use `$implement-frontend`, `$implement-backend` e `$implement-change` somente para tasks ou changes entregues pelo cursor; `$test-application` pertence ao loop de implementação/teste baseado em Draws. Em trabalho comum, atualize diretamente os Draws e convenções necessários e implemente sem abrir backlog. Acione skills `draw-*` quando o pedido ou contexto indicar claramente criação, revisão ou interação arquitetural. Perguntas nos Draws são Q&A documental: responda com evidências e pergunte ao usuário apenas se faltar uma decisão necessária que não possa ser inferida."
         }
       ]
     },
@@ -177,6 +195,14 @@
         {
           "file": "src/looper/static_analysis.py",
           "symbol": "looper.static_analysis.apply_static_analysis_policy"
+        }
+      ],
+      "questions": [
+        {
+          "id": 10,
+          "type": "open",
+          "prompt": "Como tratar achados estáticos e confirmar falsos positivos?",
+          "answer": "Apresente cada achado com regra e evidência e pergunte ao usuário se é real ou falso positivo; não silencie findings antes da classificação. Se confirmado como falso positivo, corrija a regra, scanner Python, adapter ou normalizador na origem e acrescente testes de regressão que provem o falso positivo e preservem a detecção de casos reais. Se for real, corrija a causa ou mantenha o gate bloqueado. Use exceção somente para desvio real aceito, com motivo e validade."
         }
       ]
     },
@@ -271,6 +297,54 @@
           "symbol": "looper.draw.collect_draw_context"
         }
       ]
+    },
+    {
+      "id": 14,
+      "label": "$playwright-mcp",
+      "group": 4,
+      "description": "Executa ações pedidas pelo usuário em navegador autenticado: prioriza ferramentas oficiais expostas pelo runtime Codex, Claude ou Gemini e usa Playwright MCP para acessar abas existentes; não é fluxo de teste.",
+      "questions": [
+        {
+          "id": 7,
+          "type": "open",
+          "prompt": "Que ferramenta de navegador usar em cada runtime de agente?",
+          "answer": "Confira primeiro as ferramentas oficiais disponíveis no runtime Codex, Claude Code ou Gemini CLI; use a nativa se expuser o navegador autenticado. Recorra ao Playwright MCP conectado às abas escolhidas pelo usuário somente se não houver uma opção nativa adequada."
+        },
+        {
+          "id": 8,
+          "type": "open",
+          "prompt": "Quando oferecer um script reutilizável para uma tarefa feita no navegador autenticado?",
+          "answer": "Se o fluxo observado for determinístico, provavelmente se repetir e houver um caminho técnico com ferramenta oficial do runtime ou Playwright MCP, explique a oportunidade e pergunte se o usuário autoriza tentar criar e refinar um script para executar a tarefa; deploys pela interface web também podem ser candidatos. Scripts de execução são distintos de scripts de teste. Sem aprovação, não crie o script. Nunca persista cookies, tokens, credenciais ou dados da sessão. A aprovação para criar automação não autoriza por si só mutações externas; siga a autorização própria para deploy, publicação, compra ou exclusão. Se o contexto autenticado não puder ser controlado com segurança, documente o procedimento manual."
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "label": "$rsi",
+      "group": 4,
+      "description": "Aprimora uma tarefa artesanal ou crítica por ciclos de execução e diagnóstico, registrando critérios de aceite e convenções detalhadas; cria script quando a automação for útil e viável.",
+      "questions": [
+        {
+          "id": 8,
+          "type": "open",
+          "prompt": "Quando a skill RSI considera uma tarefa concluída e o que deve deixar reutilizável?",
+          "answer": "Conclui apenas quando todos os critérios de aceite objetivos forem demonstrados no artefato final e o procedimento puder ser repetido. Cria ou melhora script/CLI quando automatizar etapas for útil e viável; quando depender de ação manual, como deploy pela interface web do provedor, registra na convenção a sequência de navegação, telas e controles confirmados, pré-condições, decisões, opções a conferir, checkpoints e sinais de conclusão. A instrução deve ser clara o suficiente para um agente ou uma pessoa executar sem adivinhar etapas, e cada erro orienta correção e nova verificação. Quando uma tarefa repetível depender do navegador autenticado e parecer automatizável com ferramenta oficial ou Playwright MCP, pergunte antes se o usuário quer que o script seja tentado; a autorização para criá-lo não cobre a execução da mutação externa."
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "label": "$prototype",
+      "group": 4,
+      "description": "Explora uma interface navegável em prototipação evolucionária, começando pelo pedido e mantendo os Draws alinhados às decisões e aos comportamentos aceitos durante a evolução do protótipo.",
+      "questions": [
+        {
+          "id": 9,
+          "type": "open",
+          "prompt": "Como os Draws acompanham o fluxo de prototipação evolucionária?",
+          "answer": "O protótipo pode começar antes de um Draw completo. Use `$preview-front-end` quando a direção visual precisar de prévia e `$prototype` para construir a interface navegável; conforme as decisões forem aceitas, atualize ou amplie os nós e registre Q&A com fatos observados, sem perguntar ao usuário apenas por existir uma pergunta no Draw. Use `$mock-server` somente se o protótipo precisar simular localmente um contrato de provedor externo; caso contrário, mantenha os dados fake do protótipo. Não transforme esse fluxo em backlog nem invoque skills `implement-*` ou `$test-application`."
+        }
+      ]
     }
   ],
   "edges": [
@@ -305,19 +379,19 @@
       "id": 4,
       "from": 3,
       "to": 6,
-      "kind": "flow",
-      "condition": 1,
-      "label": "então especifica",
-      "description": "Jornadas implementáveis viram testes executáveis."
+      "kind": "conditional",
+      "condition": 3,
+      "label": "se o usuário iniciar um loop de implementação/teste baseado em Draws",
+      "description": "A skill test-application participa somente do loop orientado pelo cursor; manutenção comum do Draw segue diretamente para implementação ou documentação."
     },
     {
       "id": 5,
       "from": 4,
       "to": 6,
-      "kind": "flow",
-      "condition": 1,
-      "label": "então especifica",
-      "description": "O desenho da feature vira contrato de testes."
+      "kind": "conditional",
+      "condition": 3,
+      "label": "se o usuário iniciar um loop de implementação/teste baseado em Draws",
+      "description": "A skill test-application participa somente do loop orientado pelo cursor; manutenção comum do Draw segue diretamente para implementação ou documentação."
     },
     {
       "id": 6,
@@ -332,10 +406,10 @@
       "id": 7,
       "from": 5,
       "to": 6,
-      "kind": "flow",
-      "condition": 1,
-      "label": "então encaminha",
-      "description": "Após a revisão, o desenho aprovado pode gerar testes."
+      "kind": "conditional",
+      "condition": 3,
+      "label": "se o usuário iniciar um loop de implementação/teste baseado em Draws",
+      "description": "A skill test-application participa somente do loop orientado pelo cursor; manutenção comum do Draw segue diretamente para implementação ou documentação."
     },
     {
       "id": 8,
@@ -344,7 +418,7 @@
       "kind": "conditional",
       "condition": 3,
       "label": "se os testes vermelhos foram aprovados",
-      "description": "A implementação só começa depois da especificação testável."
+      "description": "Quando iniciada a implementação via cursor, a skill correspondente começa depois da especificação de testes do fluxo baseado em Draws."
     },
     {
       "id": 9,
@@ -417,6 +491,42 @@
       "condition": 1,
       "label": "hospeda",
       "description": "Gemini disponibiliza as skills ao agente."
+    },
+    {
+      "id": 17,
+      "from": 1,
+      "to": 14,
+      "kind": "conditional",
+      "condition": 3,
+      "label": "quando a solicitação exige ação no navegador",
+      "description": "O agente usa primeiro o controle nativo do navegador autenticado e recorre ao Playwright MCP quando essa opção não está disponível."
+    },
+    {
+      "id": 18,
+      "from": 1,
+      "to": 15,
+      "kind": "conditional",
+      "condition": 3,
+      "label": "quando o usuário invoca RSI",
+      "description": "A tarefa segue ciclos especializados de critérios, execução e correção, registrando um script quando a automação for útil ou um procedimento manual detalhado até o aceite."
+    },
+    {
+      "id": 19,
+      "from": 1,
+      "to": 16,
+      "kind": "conditional",
+      "condition": 3,
+      "label": "quando o pedido busca explorar uma interface",
+      "description": "A exploração pode começar pelo protótipo; os Draws acompanham os comportamentos e decisões aceitos sem exigir um loop de backlog."
+    },
+    {
+      "id": 20,
+      "from": 1,
+      "to": 7,
+      "kind": "conditional",
+      "condition": 3,
+      "label": "quando o pedido é uma implementação comum",
+      "description": "O agente atualiza ou cria diretamente os Draws e convenções necessários e implementa sem abrir backlog nem acionar skills implement-*."
     }
   ],
   "flows": [
@@ -424,7 +534,7 @@
       "id": 1,
       "label": "Sistema completo",
       "title": "Da arquitetura à entrega",
-      "summary": "Setup, desenho sistêmico, testes, implementação, gates e evidência.",
+      "summary": "Quando o usuário inicia o loop baseado em Draws: setup, desenho, testes, implementação, gates e evidências.",
       "steps": [
         {
           "node": 1,
@@ -460,7 +570,7 @@
       "id": 2,
       "label": "Feature isolada",
       "title": "Do fluxo ao teste",
-      "summary": "Uma mudança menor pode usar draw-feature e seguir para create-tests.",
+      "summary": "No loop baseado em Draws, uma feature isolada usa draw-feature e segue para testes e implementação do cursor.",
       "steps": [
         {
           "node": 1,
@@ -492,7 +602,7 @@
       "id": 3,
       "label": "Melhoria incremental",
       "title": "Revisar sem explodir escopo",
-      "summary": "draw-improve acrescenta um detalhe e devolve o desenho para revisão.",
+      "summary": "A revisão do Draw pode iniciar ou atualizar a especificação; test-application só entra se o usuário iniciar o loop de implementação baseado em Draws.",
       "steps": [
         {
           "node": 5,
@@ -541,6 +651,94 @@
         {
           "node": 13,
           "text": "entrega documentada"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "label": "Ação no navegador do usuário",
+      "title": "Executar solicitação autenticada",
+      "summary": "Prioriza o navegador nativo autenticado e usa Playwright MCP como alternativa para as abas que o usuário autorizou.",
+      "steps": [
+        {
+          "node": 1,
+          "text": "recebe solicitação de navegador"
+        },
+        {
+          "node": 14,
+          "text": "controla aba autenticada"
+        },
+        {
+          "node": 13,
+          "text": "confirma estado final"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "label": "Autoaprimoramento recursivo",
+      "title": "Repetir até comprovar o aceite",
+      "summary": "A invocação explícita de RSI define critérios, executa e corrige o fluxo, e consolida o procedimento validado em script e convenção.",
+      "steps": [
+        {
+          "node": 1,
+          "text": "recebe tarefa RSI"
+        },
+        {
+          "node": 15,
+          "text": "itera com critérios e evidências"
+        },
+        {
+          "node": 9,
+          "text": "verifica e registra"
+        },
+        {
+          "node": 13,
+          "text": "entrega automação ou procedimento documentado"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "label": "Prototipação evolucionária",
+      "title": "Explorar a interface e manter os Draws próximos",
+      "summary": "Começa pelo protótipo solicitado, usa servidor local para simular provedores quando necessário e registra nos Draws as decisões aceitas ao longo da evolução.",
+      "steps": [
+        {
+          "node": 1,
+          "text": "recebe pedido de protótipo"
+        },
+        {
+          "node": 16,
+          "text": "explora e refina a interface"
+        },
+        {
+          "node": 13,
+          "text": "consolida comportamento e Draws"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "label": "Interação comum em projeto existente",
+      "title": "Atualizar Draws e implementar diretamente",
+      "summary": "Sem task do cursor, atualiza ou cria os Draws e convenções pertinentes e implementa a solicitação sem abrir backlog.",
+      "steps": [
+        {
+          "node": 1,
+          "text": "recebe pedido comum"
+        },
+        {
+          "node": 7,
+          "text": "documenta Draws e implementa"
+        },
+        {
+          "node": 9,
+          "text": "executa os testes do projeto"
+        },
+        {
+          "node": 13,
+          "text": "entrega implementação documentada"
         }
       ]
     }

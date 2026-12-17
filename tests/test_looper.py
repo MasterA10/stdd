@@ -25,6 +25,28 @@ def test_init_is_idempotent_and_installs_codex_agents(tmp_path: Path, monkeypatc
     assert second.exit_code == 0
     assert (tmp_path / ".looper/config.yaml").exists()
     assert (tmp_path / ".agents/skills/test-application/SKILL.md").exists()
+    assert (tmp_path / ".agents/skills/script-reuse/SKILL.md").exists()
+    assert (tmp_path / ".agents/skills/rsi/SKILL.md").exists()
+    rsi_skill = (tmp_path / ".agents/skills/rsi/SKILL.md").read_text(encoding="utf-8")
+    assert "Use um script ou CLI quando a tarefa" in rsi_skill
+    assert "Não crie um wrapper vazio" in rsi_skill
+    assert "deploy feito pela interface web do provedor" in rsi_skill
+    assert "convenção detalhada é suficiente" in rsi_skill
+    assert "pergunte se o usuário autoriza criar e refinar um script de navegador" in rsi_skill
+    assert "tanto outro agente quanto uma pessoa" in rsi_skill
+    assert "sem depender de contexto tácito" in rsi_skill
+    assert "critérios de aceite objetivos" in rsi_skill
+    assert ".agents/conventions/<assunto>.md" in rsi_skill
+    script_reuse = (tmp_path / ".agents/skills/script-reuse/SKILL.md").read_text(encoding="utf-8")
+    assert "builds, deploys" in script_reuse.lower()
+    assert "ponto de entrada executável" in script_reuse
+    assert "um fluxo pela interface web, como um deploy" in script_reuse.lower()
+    assert "pergunte se o usuário autoriza tentar" in script_reuse
+    assert "distintos de scripts de teste" in script_reuse
+    playwright_skill = (tmp_path / ".agents/skills/playwright-mcp/SKILL.md").read_text(encoding="utf-8")
+    assert "opção válida, distinta de um script de teste" in playwright_skill
+    assert "pergunte se o usuário autoriza criar e refinar" in playwright_skill
+    assert "Nunca persista cookies" in playwright_skill
     assert (tmp_path / ".agents/skills/playwright-human-cursor/SKILL.md").exists()
     cursor_skill = (tmp_path / ".agents/skills/playwright-human-cursor/SKILL.md").read_text(encoding="utf-8")
     assert "page.mouse.move(x, y, { steps: 1 })" in cursor_skill
@@ -38,6 +60,12 @@ def test_init_is_idempotent_and_installs_codex_agents(tmp_path: Path, monkeypatc
     agents = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
     assert "somente para visão geral, operação, escopo e rastreabilidade" in agents
     assert "Antes de adicionar ou atualizar uma biblioteca" in agents
+    assert "roteamento de skills" in agents.lower()
+    assert "perguntas nos draws são registros q&a" in agents.lower()
+    assert "essa restrição não elimina os testes de regressão" in agents.lower()
+    assert "pergunte ao usuário se cada achado é real ou falso positivo" in agents.lower()
+    assert "$script-reuse" in agents
+    assert "crie um script shell/Python ou comando/CLI adequado" in agents
     assert "fontes oficiais" in agents
     assert "registre o contrato no `AGENTS.md`" not in agents
     assert not (tmp_path / ".agents/skills/create-tests-backlog").exists()
@@ -615,6 +643,7 @@ def test_agents_are_loaded_from_markdown_templates():
     templates = {template.parent.name: template for template in agent_templates()}
     assert set(templates) == {
         "backend-developer",
+        "global-design",
         "negative-spec",
         "test-application",
         "draw-interaction",
@@ -630,6 +659,9 @@ def test_agents_are_loaded_from_markdown_templates():
         "preview-front-end",
         "prototype",
         "playwright-human-cursor",
+        "playwright-mcp",
+        "rsi",
+        "script-reuse",
         "resolve-bug",
         "playwright-testing",
         "mock-server",
@@ -703,7 +735,7 @@ def test_agents_are_loaded_from_markdown_templates():
     for required in ("nível 3", "dois lotes", "ponta a ponta", "tudo o que é possível fazer", "chat", "marketplace", "code_refs", "source_dependencies", "no mínimo quatro nós", "100 e 250 caracteres", "warning", "draw.level3_min_nodes", "draw.description_length", "description", "label", "edge.description", "obrigatoriedade de leitura do símbolo", "leitura prévia", "pode ser criado antes da implementação", "modo de especificação", "símbolo placeholder", "negative spec"):
         assert required in level_three
 
-    for required in ("supabase", "rpc", "back-end", "external_logic", "technologies", "sql_procedure", "sql_function", "localização da regra", "todos os níveis", "frontend/interface", "static_analysis.exceptions", "looper:ignore", "draw.level2_missing_code_ref", "draw.level3_min_nodes", "draw.description_length", "menos de quatro nós", "menos de 100", "mais de 250", "somente `looper test` aplica o bloqueio"):
+    for required in ("supabase", "rpc", "back-end", "external_logic", "technologies", "sql_procedure", "sql_function", "localização da regra", "todos os níveis", "frontend/interface", "static_analysis.exceptions", "looper:ignore", "draw.level2_missing_code_ref", "draw.level3_min_nodes", "draw.description_length", "menos de quatro nós", "menos de 100", "mais de 250", "somente `looper test` aplica o bloqueio", "triagem obrigatória dos achados", "falso positivo", "pergunte ao usuário", "teste de regressão"):
         assert required in templates["static-analysis"].read_text().lower()
 
     setup_content = templates["setup"].read_text()
@@ -838,25 +870,74 @@ def test_implement_skill_requires_real_post_implementation_audit():
         assert required in content
 
 
-def test_test_application_is_for_common_interactions_and_implement_skills_remain_backlog_scoped():
-    """A skill transversal de testes é acionável fora do backlog; implementação permanece delimitada.
-    Verifica o comportamento usando as entradas, fixtures e asserções específicas do cenário.
+def test_implementation_and_test_skills_are_limited_to_draw_backlog_loops():
+    """Reserva skills de implementação/testes aos loops de Draw entregues pelo cursor.
+    Pedidos comuns mantêm Draws e testes diretamente, sem abrir backlog ou acionar essas skills.
     """
-    for name, trigger in (("implement-frontend", "looper backlog frontend"), ("implement-backend", "looper backlog backend")):
+    for name, trigger in (
+        ("implement-frontend", "looper backlog frontend"),
+        ("implement-backend", "looper backlog backend"),
+        ("implement-change", "looper backlog change"),
+    ):
         content = Path(f"src/looper/templates/agents/{name}/SKILL.md").read_text(encoding="utf-8").lower()
         assert "exclusivamente" in content
         assert trigger in content
-        assert "não leia esta skill para edições comuns" in content
+        assert "não leia esta skill para edições comuns" in content or "não implemente uma task normal" in content
+
+    test_skill = " ".join(Path("src/looper/templates/agents/test-application/SKILL.md").read_text(encoding="utf-8").lower().split())
+    assert "somente no loop de implementação/teste orientado por draws" in test_skill
+    assert "não a use para pedidos comuns e isolados" in test_skill
+    assert "pode ser chamada como interação comum" not in test_skill
+    test_metadata = Path("src/looper/templates/agents/test-application/agents/openai.yaml").read_text(encoding="utf-8").lower()
+    assert "loop de implementação/teste baseado em draws" in test_metadata
+
+    prototype = Path("src/looper/templates/agents/prototype/SKILL.md").read_text(encoding="utf-8").lower()
+    assert "keep existing draws aligned" in prototype
+    assert "draw questions are documentation" in prototype
+    assert "$mock-server" in prototype
+
+    mock_server = Path("src/looper/templates/agents/mock-server/SKILL.md").read_text(encoding="utf-8").lower()
+    assert "não pergunte ao usuário só porque esses tópicos precisam ser documentados" in mock_server
+
+    for name in ("draw-improve", "draw-interaction", "draw-system-level-1", "draw-system-level-2", "draw-system-level-3"):
+        skill = " ".join(Path(f"src/looper/templates/agents/{name}/SKILL.md").read_text(encoding="utf-8").lower().split())
+        assert "não a use" in skill or "não a invoque" in skill or "não acione esta skill" in skill or "use esta skill somente" in skill
 
     installed_instructions = Path("AGENTS.md").read_text(encoding="utf-8").lower()
+    assert "$implement-change" in installed_instructions
+    assert "roteamento de skills" in installed_instructions
+    assert "perguntas nos draws são registros q&a" in installed_instructions
+    assert "prototipação evolucionária" in installed_instructions
     assert "$test-application" in installed_instructions
     assert "$implement-frontend" in installed_instructions
     assert "$implement-backend" in installed_instructions
-    assert "testes transversal" in installed_instructions
+    assert "somente no loop de implementação/teste orientado por draws" in installed_instructions
     assert "looper backlog complete <task-id>" in installed_instructions
     assert "o cursor não avança" in installed_instructions
     assert "implemente e teste ambos" in installed_instructions
     assert "não limita a entrega ao frontend" in installed_instructions
+
+
+def test_agent_journey_draw_documents_common_and_prototype_first_routes():
+    """Mantém o Draw de agentes coerente com os fluxos de implementação atuais.
+    Distingue teste no backlog, manutenção comum de Draws e prototipação evolucionária.
+    """
+    draw = json.loads(Path(".looper/draws/looper-agent-journeys.json").read_text(encoding="utf-8"))
+    nodes = {node["id"]: node for node in draw["nodes"]}
+    assert nodes[6]["label"] == "$test-application"
+    assert "somente durante o loop" in nodes[6]["description"]
+    assert "$implement-change" in nodes[7]["questions"][-1]["answer"]
+    assert "$prototype" in nodes[16]["label"]
+    assert "$mock-server" in nodes[16]["questions"][0]["answer"]
+    assert "sem perguntar ao usuário apenas por existir uma pergunta no Draw" in nodes[16]["questions"][0]["answer"]
+    assert any(edge["from"] == 1 and edge["to"] == 16 for edge in draw["edges"])
+    common_edge = next(edge for edge in draw["edges"] if edge["id"] == 20)
+    assert common_edge["to"] == 7
+    assert any(flow["label"] == "Interação comum em projeto existente" for flow in draw["flows"])
+    assert any(flow["label"] == "Prototipação evolucionária" for flow in draw["flows"])
+    assert all(100 <= len(nodes[node_id]["description"].strip()) <= 250 for node_id in (6, 7, 16))
+    static_analysis = next(node for node in draw["nodes"] if node["id"] == 8)
+    assert "pergunte ao usuário se é real ou falso positivo" in static_analysis["questions"][-1]["answer"]
 
 
 def test_contextual_memory_routes_durable_rules_to_the_right_document():
@@ -1430,7 +1511,7 @@ def test_mock_server_skill_requires_strict_outbound_and_webhook_contracts():
 
     for required in (
         "matriz do contrato",
-        "credencial, formato e permissão",
+        "credenciais, formatos e permissões",
         "ativação do recebimento",
         "transição explícita de estado",
         "bloqueado até a ativação",
@@ -1576,6 +1657,18 @@ def test_playwright_testing_strict_validator_rules(tmp_path: Path):
     assert "proibição de bypass de dados" in agents_md.lower()
     assert "exceção única para seeds de acesso" in agents_md.lower()
     assert "regra de cobertura orgânica" in agents_md.lower()
+
+
+def test_playwright_mcp_skill_prefers_native_user_browser_and_is_not_for_tests():
+    """Define a ordem de controle do navegador autenticado para tarefas do usuário.
+    Mantém Playwright MCP como alternativa e separado de testes de regressão.
+    """
+    content = Path("src/looper/templates/agents/playwright-mcp/SKILL.md").read_text(encoding="utf-8").lower()
+    for required in ("ferramentas oficiais", "codex", "claude code", "gemini cli", "abas existentes", "playwright mcp", "$playwright-testing", "não instale extensões"):
+        assert required in content
+    assert "opção válida, distinta de um script de teste" in content
+    assert "pergunte se o usuário autoriza criar e refinar" in content
+    assert "não autoriza por si só a executar mutações externas" in content
 
 
 def test_draw_feature_disallows_implicit_invocation(tmp_path: Path):

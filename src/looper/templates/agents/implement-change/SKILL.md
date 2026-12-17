@@ -17,7 +17,7 @@ Executa exclusivamente o loop de alterações do Draw. Cada change é um pedido 
 4. Leia o Draw e o nó indicados, o pedido da change, perguntas e respostas, `code_refs`, símbolos, arquivos, dependências e a informação crítica fornecida pelo backlog.
 5. Compare o pedido com a codebase real e determine todos os pontos necessários para corrigir o comportamento, preservando contratos e evitando mudanças fora do escopo.
 6. Implemente a change nos arquivos reais. Não marque a alteração como concluída apenas editando o Draw, criando um teste superficial ou descrevendo uma solução futura.
-7. Execute os testes aplicáveis, a análise estática e `looper test`. Trate falhas como bloqueios; não force resultados nem use asserções vazias ou valores pré-calculados.
+7. Durante as alterações, execute os testes focados e as suítes afetadas. Faça a suíte completa uma vez no fim; se cobertura equivalente já passou após a última mudança, reutilize essa evidência e não a repita via `looper test`. Trate falhas como bloqueios; não force resultados nem use asserções vazias ou valores pré-calculados.
 8. Registre a implementação com `looper log "Implementa a change <task-id>" --type implementacao`.
 9. Somente depois da validação, execute `looper backlog complete <task-id>` usando exatamente o ID recebido.
 10. Repita a partir de `looper backlog change`.

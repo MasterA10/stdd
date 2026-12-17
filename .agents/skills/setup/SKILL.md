@@ -56,7 +56,7 @@ Executar esta sequência, adaptando os comandos à stack encontrada:
 
 Regra de localização: o adapter específico da linguagem deve ficar dentro do diretório do próprio projeto analisado e ser versionável junto com ele, preferencialmente em `<project_root>/.looper/adapters/`. Nunca colocar esse adapter no diretório de instalação global do Looper, no repositório do framework ou somente no ambiente do agente. O adapter deve ser personalizado para a linguagem e para a codebase, usando parser, tokenizer, AST ou APIs locais; não depender de serviço externo, agente remoto ou adapter genérico instalado fora do projeto para descobrir símbolos e dependências. O `adapter_command` deve apontar para o caminho relativo dentro da codebase, por exemplo `["php", ".looper/adapters/php_static_adapter.php"]` ou `["python", ".looper/adapters/static_adapter.py"]`.
 4. Executar o adapter diretamente com um projeto mínimo e com um caso real. Validar o JSON, o `contract_version`, o status, os símbolos e as dependências antes de configurar o comando.
-5. Configurar o comando em `.looper/config.json`, executar `looper test` e registrar em `.looper/test-discovery.md` a ferramenta, versão, cobertura, limitações e pré-condições.
+5. Configurar o comando em `.looper/config.yaml`, validar uma vez a cobertura configurada e registrar em `.looper/test-discovery.md` a ferramenta, versão, cobertura, limitações e pré-condições. Se os mesmos testes completos já foram executados após a última alteração, reutilizar o resultado em vez de repeti-los via `looper test`.
 6. Depois que os fatos estiverem disponíveis, deixar a associação dos nós do desenho aos símbolos para o agente de desenho/análise responsável. O `setup` pode relatar capacidades e limitações, mas não deve editar o Draw nem inventar que um nó representa um arquivo apenas porque o texto parece semelhante.
 
 O núcleo do Looper permanece agnóstico: ele não escolhe parser, não embute regras de uma linguagem e não cria um adapter genérico que simula fatos. O agente `setup` é responsável por orientar a construção do adapter específico da codebase detectada. Se a stack mudar, o algoritmo, a ferramenta e as limitações devem ser reavaliados; não reutilizar um parser de outra linguagem apenas para preencher o contrato.
@@ -160,7 +160,7 @@ Criar fixtures pequenas contendo pelo menos uma função ou classe, uma importa�
 - arquivos ignorados não aparecendo nos fatos;
 - timeout, ferramenta ausente e código inválido resultando em `unavailable`, `blocked` ou `failed`, nunca em `passed` falso.
 
-Só depois desses testes configurar `static_analysis.adapter_command`. Executar o adapter diretamente, depois `looper test`, e guardar evidências sem segredos.
+Só depois desses testes configurar `static_analysis.adapter_command`. Execute o adapter diretamente somente quando precisar inspecionar sua saída; não rode o mesmo teste/adaptador uma segunda vez por meio do alias se a execução já cobriu a versão atual. Guarde evidências sem segredos.
 
 ### 5. Validar qualidade de código por linguagem
 
@@ -253,7 +253,7 @@ Preservar comandos existentes até provar que estão obsoletos. Para suites que 
 
 ### Alias global
 
-Tratar `looper test` como o alias global canônico. Todas as suítes aplicáveis, existentes e configuradas em `test_commands` devem ser executadas uma vez na mesma chamada. Isso pode incluir unitários, integração, contrato, banco, end-to-end, segurança, performance e teste live quando a superfície e a política justificarem. Não criar ou exigir suíte para cada arquivo: frontend visual normalmente usa revisão humana, e Markdown puramente documental não precisa de teste. Uma falha não interrompe as suítes seguintes: o alias termina todas as execuções e devolve resultado consolidado com status, duração e exit code por suíte.
+Trate `looper test` como o alias global canônico quando as suítes configuradas ainda não tiverem sido executadas na revisão atual. Para alterações pequenas, rode primeiro apenas os testes focados; rode a suíte completa uma vez no final do fluxo. Antes de invocar o alias, confira os comandos já executados: não rode novamente via `looper test` uma suíte completa que acabou de passar diretamente por Playwright, lint ou outro runner. Após mudanças posteriores, repita somente os testes afetados e reserve uma única execução completa para a versão final. O alias pode consolidar unitários, integração, contrato, banco, end-to-end, segurança, performance e teste live quando a superfície e a política justificarem. Não crie suíte para cada arquivo: frontend visual normalmente usa revisão humana, e Markdown puramente documental não precisa de teste. Uma falha não interrompe as suítes seguintes: o alias termina todas as execuções e devolve resultado consolidado com status, duração e exit code por suíte.
 
 Cada runner encapsula seu próprio ciclo de vida. Um runner de banco deve criar ou selecionar o banco isolado, aplicar migrations, preparar dados quando necessário, executar os testes e realizar cleanup mesmo após falha. O alias global apenas orquestra esses runners; não deve reproduzir comandos internos nem apontar para produção.
 
@@ -331,7 +331,7 @@ Detectar a melhor ferramenta da linguagem e conectar um adapter ao contrato `sta
 
 1. Executar cada runner específico em ambiente seguro.
 2. Registrar comando, versão, duração, exit code e status.
-3. Executar `looper test` por último.
+3. Executar a validação completa por último somente se as suítes configuradas ainda não tiverem rodado na revisão atual. Se os mesmos testes já foram executados após a última alteração, reutilize essa evidência e evite repetir o pipeline.
 4. Gravar diagnóstico em `.looper/test-discovery.md`, sem segredos.
 5. Distinguir `passed`, `failed`, `blocked` e `not_executed`.
 

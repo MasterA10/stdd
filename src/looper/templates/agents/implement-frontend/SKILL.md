@@ -21,7 +21,7 @@ looper backlog frontend
   -> aguardar aprovação explícita, implementar e iterar comparando a aplicação real
   -> consultar .looper/design.html e $system-design
   -> implementar a tela, seus estados visuais e os links/navegação de saída
-  -> executar testes de interface/validações locais e looper test
+  -> executar testes focados durante a implementação e a suíte completa uma vez no final do fluxo
   -> associar referências de código (looper draw associate-reference)
   -> looper backlog complete <task-id>
   -> repetir até backlog-layer-empty
@@ -188,7 +188,12 @@ Antes de `backlog complete`, verifique se a implementação confirmou uma regra 
 
 1. Execute `looper backlog frontend` para receber a próxima tela.
 2. Cada task frontend entrega **exatamente 1 tela por vez** (`batch_size = 1`).
-3. Após implementar e validar a tela com `looper test`, execute `looper backlog complete <task-id>`.
+3. Após cada tela, execute somente os testes focados na task e conclua com
+   `looper backlog complete <task-id>` quando essa validação passar. Reserve a
+   suíte completa para uma única execução após o último item do fluxo. Se a suíte
+   completa equivalente já tiver rodado depois das últimas alterações — inclusive
+   por `npx playwright test` — não a repita via `looper test`; rode novamente
+   apenas os testes afetados por alterações posteriores.
 4. Registre o trabalho com:
    ```bash
    looper log "Implementa tela da task <task-id>" --type implementacao

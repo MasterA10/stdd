@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "date": "2026-12-11",
+  "runs": [
+    {
+      "run_id": "730bf58f4e534d67a167870c7121f1ea",
+      "timestamp": "2026-12-11T03:11:33.783368+00:00",
+      "description": "Corrigida resolução da pane Herdr e atualizado padrão GPT-6 Luna na skill de subagentes",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 0,
+        "lines_deleted": 0,
+        "files_changed": 0
+      },
+      "checkpoint": true,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 0,
+        "lines_deleted": 0,
+        "files_changed": 0
+      }
+    },
+    {
+      "run_id": "33c516d7109842eca7ce0cc2307abcc2",
+      "timestamp": "2026-12-11T21:14:16.545942+00:00",
+      "description": "Exigidos testes de regressão úteis no AGENTS.md injetado",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 1,
+        "lines_deleted": 0,
+        "files_changed": 1
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 8,
+        "lines_deleted": 0,
+        "files_changed": 1
+      }
+    },
+    {
+      "run_id": "714c6e6eceb04e48bfccecbe43499f4c",
+      "timestamp": "2026-12-11T21:42:14.700905+00:00",
+      "description": "Adicionada skill global-design universal com regra de biblioteca para ícones",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 2,
+        "lines_deleted": 1,
+        "files_changed": 1
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 6,
+        "lines_deleted": 0,
+        "files_changed": 1
+      }
+    },
+    {
+      "run_id": "656a7316627f4989814e1c5b0bed3ee5",
+      "timestamp": "2026-12-11T21:45:41.250214+00:00",
+      "description": "Criada global-design com regras universais para ícones e campos de pesquisa/seleção",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 2,
+        "lines_deleted": 1,
+        "files_changed": 1
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 6,
+        "lines_deleted": 0,
+        "files_changed": 1
+      }
+    },
+    {
+      "run_id": "3f7ba76e15804e0c85f88b599c171ac5",
+      "timestamp": "2026-12-11T21:53:31.627934+00:00",
+      "description": "Completada global-design com padrões universais para interfaces",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 2,
+        "lines_deleted": 1,
+        "files_changed": 1
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 6,
+        "lines_deleted": 0,
+        "files_changed": 1
+      }
+    },
+    {
+      "run_id": "a135ddd73294413e8ea6bf65231865c8",
+      "timestamp": "2026-12-11T21:58:10.867512+00:00",
+      "description": "Completada global-design com padrões universais para interfaces",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 2,
+        "lines_deleted": 1,
+        "files_changed": 1
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 6,
+        "lines_deleted": 0,
+        "files_changed": 1
+      }
+    },
+    {
+      "run_id": "68d9884fb9b94217bb9af96fb3ca24b1",
+      "timestamp": "2026-12-11T22:01:20.012399+00:00",
+      "description": "Consolidada global-design com padrões universais de interface",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 2,
+        "lines_deleted": 1,
+        "files_changed": 1
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 6,
+        "lines_deleted": 0,
+        "files_changed": 1
+      }
+    },
+    {
+      "run_id": "70e0de6fd34c444d9a7a938841f96ba9",
+      "timestamp": "2026-12-11T22:05:07.588846+00:00",
+      "description": "Atualizada global-design com regras universais de foco em campos",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 2,
+        "lines_deleted": 1,
+        "files_changed": 1
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 6,
+        "lines_deleted": 0,
+        "files_changed": 1
+      }
+    },
+    {
+      "run_id": "643c9f03ba43484b8fd3153f44704175",
+      "timestamp": "2026-12-11T22:08:53.692365+00:00",
+      "description": "Atualizados padrões globais de formulário e área de texto",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 2,
+        "lines_deleted": 1,
+        "files_changed": 1
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 6,
+        "lines_deleted": 0,
+        "files_changed": 1
+      }
+    },
+    {
+      "run_id": "a30bf08986294bdbb2bcf8b4742c297f",
+      "timestamp": "2026-12-11T22:17:02.107089+00:00",
+      "description": "Adicionado princípio de alinhamento a global-design",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 2,
+        "lines_deleted": 1,
+        "files_changed": 1
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 6,
+        "lines_deleted": 0,
+        "files_changed": 1
+      }
+    },
+    {
+      "run_id": "b001677cb23a4f42a63f2e91592944d3",
+      "timestamp": "2026-12-11T22:22:51.413024+00:00",
+      "description": "Refinado alinhamento por linha em global-design",
+      "work_types": [
+        "implementacao"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 2,
+        "lines_deleted": 1,
+        "files_changed": 1
+      },
+      "checkpoint": false,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 1,
+        "lines_deleted": 1,
+        "files_changed": 1
+      }
+    }
+  ],
+  "run_count": 11,
+  "last_run_id": "b001677cb23a4f42a63f2e91592944d3"
+}

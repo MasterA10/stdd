@@ -1,9 +1,14 @@
 ---
 name: draw-system-level-2
-description: "Cria o nível 2 de um Draw System no Looper: o mapa exaustivo de jornadas, telas, views e navegação por papel. Use depois de draw-system-level-1; não use para arquitetura macro, regras internas detalhadas ou baixo nível da codebase."
+description: "Mapeia jornadas, telas, views e navegação por papel quando isso for pedido claramente ou encaminhado pelo Draw System; implementação comum não aciona esta skill."
 ---
 
 # Draw System — Nível 2: Jornadas do usuário / View
+
+Use esta skill quando o pedido tratar claramente de mapear ou redesenhar jornadas,
+telas e navegação, ou quando uma etapa aprovada do Draw System a encaminhar. Não a
+use para cada alteração de comportamento em um projeto com Draws; nesse caso, ajuste
+diretamente os nós existentes e implemente a mudança solicitada.
 
 ## Responsabilidade
 

@@ -2,6 +2,37 @@
   "version": 1,
   "days": [
     {
+      "date": "2026-12-17",
+      "summary": "2026-12-17/2026-12-17_summary.json",
+      "snapshot": "2026-12-17/2026-12-17_snapshot.json",
+      "run_count": 7,
+      "last_run_id": "389c29759d8c4a789863096689d5180c",
+      "test_report": "2026-12-17/2026-12-17_tests.json"
+    },
+    {
+      "date": "2026-12-15",
+      "summary": "2026-12-15/2026-12-15_summary.json",
+      "snapshot": "2026-12-15/2026-12-15_snapshot.json",
+      "run_count": 1,
+      "last_run_id": "f52b6cfc59b04c7ab9d6221129d9c896",
+      "test_report": "2026-12-15/2026-12-15_tests.json"
+    },
+    {
+      "date": "2026-12-11",
+      "summary": "2026-12-11/2026-12-11_summary.json",
+      "snapshot": "2026-12-11/2026-12-11_snapshot.json",
+      "run_count": 11,
+      "last_run_id": "b001677cb23a4f42a63f2e91592944d3",
+      "test_report": "2026-12-11/2026-12-11_tests.json"
+    },
+    {
+      "date": "2026-12-08",
+      "summary": "2026-12-08/2026-12-08_summary.json",
+      "snapshot": "2026-12-08/2026-12-08_snapshot.json",
+      "run_count": 1,
+      "last_run_id": "c0e61b5b9f164bc48a03d9462d6e6dca"
+    },
+    {
       "date": "2026-12-07",
       "summary": "2026-12-07/2026-12-07_summary.json",
       "snapshot": "2026-12-07/2026-12-07_snapshot.json",

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Playwright MCP"
+  short_description: "Controla o navegador autenticado a pedido do usuário"
+  default_prompt: "Use $playwright-mcp para executar esta tarefa no navegador autenticado do usuário."
+policy:
+  allow_implicit_invocation: true

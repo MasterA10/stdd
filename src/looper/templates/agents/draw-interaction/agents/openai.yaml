@@ -1,6 +1,6 @@
 interface:
   display_name: "Draw Interaction"
-  short_description: "Interpreta tarefas do Draw com evidências da codebase"
-  default_prompt: "Use $draw-interaction para investigar marcações do Draw; responda perguntas e execute tarefas na codebase."
+  short_description: "Resolve marcações explícitas de Draw com evidências"
+  default_prompt: "Use $draw-interaction quando houver marcação ou tarefa explícita no Draw."
 policy:
   allow_implicit_invocation: true

@@ -57,6 +57,8 @@ src/looper/templates/agents/draw-system-level-2/SKILL.md
 src/looper/templates/agents/draw-system-level-2/agents/openai.yaml
 src/looper/templates/agents/draw-system-level-3/SKILL.md
 src/looper/templates/agents/draw-system-level-3/agents/openai.yaml
+src/looper/templates/agents/global-design/SKILL.md
+src/looper/templates/agents/global-design/agents/openai.yaml
 src/looper/templates/agents/implement-backend/SKILL.md
 src/looper/templates/agents/implement-backend/agents/openai.yaml
 src/looper/templates/agents/implement-change/SKILL.md
@@ -69,6 +71,8 @@ src/looper/templates/agents/negative-spec/SKILL.md
 src/looper/templates/agents/negative-spec/agents/openai.yaml
 src/looper/templates/agents/playwright-human-cursor/SKILL.md
 src/looper/templates/agents/playwright-human-cursor/agents/openai.yaml
+src/looper/templates/agents/playwright-mcp/SKILL.md
+src/looper/templates/agents/playwright-mcp/agents/openai.yaml
 src/looper/templates/agents/playwright-testing/SKILL.md
 src/looper/templates/agents/playwright-testing/agents/openai.yaml
 src/looper/templates/agents/preview-front-end/SKILL.md
@@ -77,6 +81,10 @@ src/looper/templates/agents/prototype/SKILL.md
 src/looper/templates/agents/prototype/agents/openai.yaml
 src/looper/templates/agents/resolve-bug/SKILL.md
 src/looper/templates/agents/resolve-bug/agents/openai.yaml
+src/looper/templates/agents/rsi/SKILL.md
+src/looper/templates/agents/rsi/agents/openai.yaml
+src/looper/templates/agents/script-reuse/SKILL.md
+src/looper/templates/agents/script-reuse/agents/openai.yaml
 src/looper/templates/agents/setup/SKILL.md
 src/looper/templates/agents/setup/agents/openai.yaml
 src/looper/templates/agents/static-analysis/SKILL.md

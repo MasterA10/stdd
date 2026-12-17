@@ -104,6 +104,10 @@ Defina limites de retenção, apagamento, backup, restauração e classificaçã
 Falhas de persistência devem ser distinguíveis de “não encontrado”, ter erro observável
 e não deixar estado parcialmente confirmado.
 
+Para queries, transações, migrações e falhas de persistência, siga `$backend-logging` como
+fonte principal. Registre operação, duração, resultado e causa do erro; nunca despeje valores
+de queries, credenciais ou registros pessoais nos logs.
+
 ## Validação
 
 Teste constraints, queries críticas, autorização no acesso a registros, transações,

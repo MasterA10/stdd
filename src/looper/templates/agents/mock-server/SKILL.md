@@ -14,7 +14,7 @@ Use esta skill quando a aplicação precisar chamar um endpoint local no lugar d
 - Use Python. Prefira a biblioteca padrão (`http.server`, `json`, `argparse`, `logging`, `threading`) para que o servidor rode sem instalar dependências. Se o projeto já usar FastAPI, Flask ou outra biblioteca, preserve a stack existente e justifique a escolha.
 - Não coloque chaves, tokens, cookies, payloads sensíveis ou valores de `.env` em código, fixtures, logs, commits ou documentação.
 - Antes de escrever o mock, faça uma matriz do contrato do provedor separando claramente o que a aplicação envia e o que ela recebe. Para cada caminho, registre a documentação oficial consultada, pré-condições, método, URL, headers, autenticação, schema, resposta, erros, idempotência, retries e estado necessário.
-- Faça sempre estas duas perguntas: qual credencial, formato e permissão são necessários para enviar a requisição? Qual mecanismo de webhook é necessário para receber eventos? Não trate uma URL pública, uma assinatura ou uma inscrição como detalhe opcional.
+- Registre no contrato Q&A quais credenciais, formatos e permissões são necessários para enviar requisições e qual mecanismo de webhook recebe eventos. Responda primeiro consultando a documentação oficial e o código/configuração existentes; não pergunte ao usuário só porque esses tópicos precisam ser documentados. Consulte-o apenas quando uma decisão ou pré-condição específica do ambiente continuar desconhecida e for necessária para prosseguir. Não trate URL pública, assinatura ou inscrição como detalhe opcional quando o contrato oficial exigir.
 
 ## Pesquisa oficial e convenção obrigatória
 

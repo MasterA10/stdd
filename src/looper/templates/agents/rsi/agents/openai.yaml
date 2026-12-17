@@ -1,0 +1,4 @@
+interface:
+  display_name: "RSI"
+  short_description: "Aprimora tarefas artesanais por iterações verificáveis"
+  default_prompt: "Use $rsi para aprimorar esta tarefa iterativamente até cumprir os critérios de aceitação."

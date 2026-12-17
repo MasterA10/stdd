@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "date": "2026-12-08",
+  "runs": [
+    {
+      "run_id": "c0e61b5b9f164bc48a03d9462d6e6dca",
+      "timestamp": "2026-12-08T01:15:44.964278+00:00",
+      "description": "Evita testes repetidos e executa suite completa uma vez no fim",
+      "work_types": [
+        "refactor"
+      ],
+      "diff_stats": {
+        "incremental": false,
+        "comparison_base": "HEAD",
+        "lines_added": 0,
+        "lines_deleted": 0,
+        "files_changed": 0
+      },
+      "checkpoint": true,
+      "draw_diff_stats": {
+        "incremental": true,
+        "lines_added": 8,
+        "lines_deleted": 0,
+        "files_changed": 1
+      }
+    }
+  ],
+  "run_count": 1,
+  "last_run_id": "c0e61b5b9f164bc48a03d9462d6e6dca"
+}

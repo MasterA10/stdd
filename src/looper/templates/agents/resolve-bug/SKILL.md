@@ -101,8 +101,10 @@ de agentes.
    para completar o relatório. Se o arquivo não existir ou estiver vazio, trate a
    entrega como bloqueada e não tente reconstruir o contexto pela pane.
 6. Revise o diff produzido, confira se não há mudanças fora do escopo, confirme a
-   correção no caminho real e execute a suíte mais específica, a análise estática
-   aplicável e `looper test`. Falhas são bloqueios; não force resultados nem edite
+   correção no caminho real e execute a suíte mais específica e a análise estática
+   aplicável. Faça a suíte completa uma vez no fim; se cobertura equivalente já
+   passou após a última mudança, reutilize essa evidência e não a repita via
+   `looper test`. Falhas são bloqueios; não force resultados nem edite
    testes aprovados apenas para obter verde.
 
 ## Draws e convenções

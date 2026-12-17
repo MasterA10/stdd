@@ -1,11 +1,16 @@
 ---
 name: draw-system-level-1
-description: "Cria o nível 1 de um Draw System no Looper: a arquitetura macro em volta da codebase, com fronteiras, tecnologias, integrações e símbolos reais de configuração/infraestrutura. Use para iniciar ou corrigir a raiz de um sistema; use draw-system-level-2 para jornadas e telas."
+description: "Cria ou corrige a arquitetura macro L1 quando o pedido exige claramente um mapa de sistema ou uma raiz ausente autorizada; implementação comum não aciona esta skill."
 ---
 
 # Draw System — Nível 1: Arquitetura
 
 ## Responsabilidade
+
+Use esta skill quando o usuário pedir uma arquitetura macro ou um mapa de sistema,
+ou quando a configuração detectar que a raiz L1 necessária está ausente e o contexto
+autorizar sua criação. Não acione esta skill para um pedido comum de implementação
+em sistema existente; atualize diretamente o Draw relacionado.
 
 Modelar a raiz de um sistema como uma árvore navegável de desenhos JSON. Esta skill executa a parte arquitetural da Fase 1 do Draw System. Ela não descreve o funcionamento do aplicativo: prepara a fronteira que será aberta pelo `$draw-system-level-2`.
 
@@ -91,7 +96,7 @@ Se houver alteração, registre:
 looper log "Cria arquitetura do sistema no nível 1" --type implementacao
 ```
 
-Ao concluir, informe raiz, escolhas macro, símbolos resolvidos ou pendentes, perguntas, arquivos alterados e o comando de revisão visual. O `$test-application` deve receber a árvore somente depois de o usuário aprovar a continuação.
+Ao concluir, informe raiz, escolhas macro, símbolos resolvidos ou pendentes, perguntas, arquivos alterados e o comando de revisão visual. Se o usuário iniciar um loop de implementação/teste baseado em Draws, `$test-application` lê a árvore dentro desse loop; a aprovação para seguir a níveis seguintes, por si só, não inicia essa skill.
 
 ## Regras do ciclo interativo
 

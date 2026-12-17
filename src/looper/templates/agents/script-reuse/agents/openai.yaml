@@ -1,0 +1,4 @@
+interface:
+  display_name: "Script Reuse"
+  short_description: "Reaproveita scripts confiáveis de build, teste e deploy"
+  default_prompt: "Use $script-reuse para encontrar, reutilizar e aprimorar scripts de build, teste, deploy e outras rotinas repetíveis."

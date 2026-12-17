@@ -234,9 +234,19 @@ Classifique símbolos criados, removidos, alterados, movidos, assinaturas altera
 
 O relatório factual deve permanecer separado de qualquer explicação ou sugestão produzida por IA.
 
+## Triagem obrigatória dos achados
+
+Sempre que a análise produzir achados, apresente cada item ao usuário com regra, arquivo, símbolo/linha quando disponíveis, severidade e evidência, e pergunte ao usuário se é um problema real ou falso positivo. Achados semelhantes podem ser agrupados para leitura, mas cada item precisa de uma classificação explícita. Não presuma que algo é falso positivo e não desative gates, adicione exceções ou marcadores de ignore antes dessa confirmação; enquanto aguarda, preserve o finding e seu efeito no gate.
+
+- Se o usuário confirmar que o achado é real, corrija a causa no código analisado ou mantenha o gate bloqueado e informe o que falta.
+- Se confirmar falso positivo, corrija a origem da detecção no núcleo Python, adapter, normalizador ou configuração da regra. Acrescente um teste de regressão que reproduza o falso positivo e um caso positivo que prove que a regra ainda detecta problemas reais. Execute ambos e confirme que a correção não encobriu outros achados.
+- `static_analysis.exceptions` e marcadores `looper:ignore` servem para desvios reais, explicitamente aceitos e com justificativa/validade; não substituem a correção de um falso positivo. Nunca edite apenas o relatório gerado nem aplique uma exclusão ampla para remover o sintoma.
+
+Quando houver muitos achados, organize uma tabela ou lista por regra/causa provável para reduzir repetição, mantendo uma resposta real/falso positivo rastreável para cada item. Se o usuário ainda não classificou os achados, não os reclassifique em silêncio.
+
 ## Exceções controladas
 
-O projeto pode aceitar um achado específico sem desligar a análise inteira. Configure `static_analysis.exceptions` em `.looper/config.json`:
+Depois da confirmação explícita de que um desvio real será aceito temporariamente, o projeto pode manter um achado específico sem desligar a análise inteira. Configure `static_analysis.exceptions` em `.looper/config.json`:
 
 ```json
 {
@@ -254,7 +264,7 @@ O projeto pode aceitar um achado específico sem desligar a análise inteira. Co
 }
 ```
 
-Cada exceção deve indicar exatamente uma regra e um alvo (`file`, `symbol_id` ou intervalo `lines`), além de `reason` e `expires`. `warning` mantém o achado visível sem bloquear; `ignore` remove o achado dos indicadores ativos, mas deixa evidência da exceção aplicada. Exceções expiradas bloqueiam a análise até serem revisadas. Não usar curingas implícitos.
+Cada exceção para desvio aceito deve indicar exatamente uma regra e um alvo (`file`, `symbol_id` ou intervalo `lines`), além de `reason` e `expires`. `warning` mantém o achado visível sem bloquear; `ignore` remove o achado dos indicadores ativos, mas deixa evidência da exceção aplicada. Exceções expiradas bloqueiam a análise até serem revisadas. Não usar curingas implícitos nem exceção como correção de falso positivo.
 
 Adapters podem reconhecer marcadores inline equivalentes à linguagem (`// looper:ignore`, `<!-- looper:ignore -->` ou `/* looper:ignore */`), sempre exigindo regra, motivo e validade. Exceções não podem ignorar falha de contrato, saída inválida, parser quebrado ou achados de segredo hardcoded.
 

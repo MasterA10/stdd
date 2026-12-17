@@ -26,7 +26,7 @@ looper backlog backend
   -> ler o contexto da regra L3 (e da tela L2 pai no 1º nó L3)
   -> consultar $backend-developer e contratos da aplicação
   -> implementar controller, model, validações, persistência e integrações
-  -> executar testes de backend e looper test
+  -> executar testes focados durante as alterações e a suíte completa uma vez no final
   -> associar referências de código (looper draw associate-reference)
   -> looper backlog complete <task-id>
   -> repetir até backlog-layer-empty
@@ -53,7 +53,7 @@ Ao implementar regras, APIs e integrações de backend:
 1. Execute `looper backlog backend` (ou `looper backlog task --backend`) para obter a próxima task.
 2. Se a resposta for `kind: "backlog-bootstrap-task"`, prepare somente a estrutura mínima do projeto com as evidências locais; não implemente funcionalidade de produto.
 3. Implemente apenas a task recebida, preservando contratos, autorização, dados e alterações locais do usuário.
-4. Execute o teste mais específico, as suítes afetadas e `looper test`. Falha é bloqueio; não execute `backlog complete` para avançar com validação quebrada.
+4. Durante as alterações, execute o teste mais específico e as suítes afetadas. Faça a suíte completa uma vez no final; se cobertura completa equivalente já passou após a última mudança, reutilize essa evidência e não a repita via `looper test`. Falha é bloqueio; não execute `backlog complete` para avançar com validação quebrada.
 5. Se houver bloqueio, deixe a task aberta e informe o motivo, a evidência e a ação necessária.
 
 ## Verificação intermediária da implementação
@@ -90,7 +90,7 @@ concretas para cada resultado.
 Depois de criar ou alterar os artefatos e antes de `backlog complete`:
 
 1. Identifique, no contexto da task, o `draw_id`, o `node_id` e todos os nós cobertos pelo escopo.
-2. Execute `looper test` para atualizar os fatos estáticos e confirme na codebase/fatos o caminho do arquivo e o `qualified_name` real de cada símbolo; nunca invente um nome nem trate o arquivo como associação implícita.
+2. Atualize os fatos estáticos com o mecanismo disponível sem repetir suítes já executadas e confirme na codebase/fatos o caminho do arquivo e o `qualified_name` real de cada símbolo; nunca invente um nome nem trate o arquivo como associação implícita. Se a atualização exigir `looper test`, confira antes quais suítes completas já passaram e evite reexecutá-las.
 3. Para cada nó coberto, execute `looper draw associate-reference` com o símbolo real e suas dependências reais. Inclua os símbolos de teste relacionados como `--source-dependency` para manter a ligação entre implementação e teste.
    ```bash
    looper draw associate-reference --draw-id <draw-id> --node-id <node-id> \
@@ -163,7 +163,7 @@ Testes verdes são condição necessária, não suficiente. Verifique também qu
 1. a feature é alcançável pelo caminho descrito no Draw;
 2. todas as camadas exigidas foram entregues (incluindo todos os subfluxos internos quando aplicável);
 3. os `code_refs` apontam para os artefatos relevantes;
-4. `looper test` passou;
+4. As validações exigidas passaram; reutilize a execução completa equivalente já concluída após a última alteração, se houver.
 5. o cursor foi avançado pelo ID correto.
 
 Registre cada trabalho concluído separadamente:
