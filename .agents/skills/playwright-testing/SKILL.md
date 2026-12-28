@@ -59,9 +59,25 @@ export default defineConfig({
 });
 ```
 
-Registre a suíte no `.looper/config.yaml`/`.looper/config.json` com `type: playwright`. Ela fica fora da execução padrão. Para cada revisão de código, escolha uma forma de executar a suíte completa: `npx playwright test --headed` para diagnóstico direto ou `looper test --playwright` para o relatório integrado. Não execute ambas em sequência quando cobrem os mesmos testes.
+Registre a suíte no `.looper/config.yaml`/`.looper/config.json` com `type: playwright`. Ela fica fora da execução padrão.
 
-Durante as iterações, rode somente os testes focados nas alterações. Quando a suíte completa já terminou depois da última mudança, reutilize o resultado e não a repita via Looper. Se houver mudanças posteriores, execute de novo apenas a cobertura afetada e faça uma única execução completa no final.
+### Regra obrigatória para feature nova: Playwright uma única vez
+
+Depois de criar ou alterar os testes Playwright da feature, revise o diff e
+identifique quais outros testes podem ter sido afetados. Só então execute a suíte
+completa **uma única vez**. **Não rode o teste novo isoladamente antes da suíte
+completa** se ele já estiver incluído nela: isso executa o mesmo teste duas vezes
+sem acrescentar cobertura. Faça a análise de impacto antes de iniciar a execução
+Playwright final.
+
+Na revisão final, escolha **um único comando** para validar Playwright:
+`npx playwright test --headed` para diagnóstico direto ou
+`looper test --playwright` para o relatório integrado. Nunca rode os dois comandos
+para a mesma revisão. Com Looper, use `looper test --playwright` como execução
+combinada das suítes padrão e Playwright; não rode `looper test` imediatamente antes,
+pois as suítes padrão seriam repetidas. Se houver mudanças depois da execução completa,
+rode somente os testes focados na cobertura afetada e faça uma única execução completa
+ao final.
 
 ## Implementação da jornada
 

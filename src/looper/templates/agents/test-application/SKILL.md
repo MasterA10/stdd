@@ -37,13 +37,22 @@ use explicitamente `looper test --playwright`. A ausência da flag não signific
 que o teste foi esquecido: ele deve aparecer como `not_executed` com o motivo
 `playwright_opt_in_required`.
 
-Evite executar a mesma cobertura mais de uma vez na revisão atual. Durante a
-implementação rode somente os testes focados nas mudanças; depois rode a suíte
-completa uma vez, ao concluir o plano. Se `npx playwright test` já executou a
-mesma suíte completa após a última alteração, não a repita com
-`looper test --playwright`; use o resultado existente. Se houver mudanças
-posteriores, rode apenas os testes afetados e faça uma única validação completa
-no final.
+### Regra obrigatória para feature nova: Playwright uma única vez
+
+Depois de criar ou alterar os testes Playwright da feature, revise o diff e
+identifique quais outros testes podem ter sido afetados. Só então execute a suíte
+completa **uma única vez**. **Não rode o teste novo isoladamente antes da suíte
+completa** se ele já estiver incluído nela: isso executa o mesmo teste duas vezes
+sem acrescentar cobertura. Faça a análise de impacto antes de iniciar a execução
+Playwright final.
+
+Na revisão final, escolha um único comando para validar Playwright: `npx playwright
+test --headed` para diagnóstico direto ou `looper test --playwright` para o relatório
+integrado. Nunca rode os dois comandos para a mesma revisão. Com Looper, use
+`looper test --playwright` como execução combinada das suítes padrão e Playwright;
+não rode `looper test` imediatamente antes, pois as suítes padrão seriam repetidas.
+Se houver mudanças depois da execução completa, rode somente os testes focados na
+cobertura afetada e faça uma única execução completa ao final.
 
 ## Leitura e descoberta
 

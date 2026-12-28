@@ -265,6 +265,11 @@ def test_init_backports_subagent_observation_policy_to_legacy_install(tmp_path: 
     assert "modularize, centralize e reutilize" in agents
     assert "não edite a descrição" in agents
     assert "nova pergunta e uma resposta" in agents
+    assert "primeiro crie ou atualize os testes Playwright" in agents
+    assert "identifique quais outros testes podem ter sido afetados" in agents
+    assert "evitar executá-lo duas vezes" in agents
+    assert "não rode `looper test` imediatamente antes" in agents
+    assert "looper test --playwright" in agents
     assert "nunca leia scrollback ou output intermediário" not in agents
     assert skill == template
 
@@ -1645,12 +1650,18 @@ def test_playwright_testing_strict_validator_rules(tmp_path: Path):
     assert "Exceção Única para Seeds de Acesso" in playwright_skill
     assert "Regra de Cobertura Orgânica" in playwright_skill
     assert "cliques, digitação e navegação real" in playwright_skill
+    assert "Não rode o teste novo" in playwright_skill
+    assert "isoladamente antes da suíte" in playwright_skill
+    assert "identifique quais outros testes podem ter sido afetados" in playwright_skill
 
     test_app_skill = (tmp_path / ".agents/skills/test-application/SKILL.md").read_text(encoding="utf-8")
     assert "Validador Rigoroso" in test_app_skill
     assert "Proibição de Bypass de Dados" in test_app_skill
     assert "Exceção Única para Seeds de Acesso" in test_app_skill
     assert "Regra de Cobertura Orgânica" in test_app_skill
+    assert "Não rode o teste novo" in test_app_skill
+    assert "isoladamente antes da suíte" in test_app_skill
+    assert "identifique quais outros testes podem ter sido afetados" in test_app_skill
 
     agents_md = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
     assert "validador rigoroso" in agents_md.lower()
