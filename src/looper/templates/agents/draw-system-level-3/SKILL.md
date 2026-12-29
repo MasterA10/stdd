@@ -43,7 +43,7 @@ Elimina-se qualquer abstração genérica nas instruções do agente, exigindo d
 O Draw Nível 3 deve conter **apenas o passo a passo sequencial e detalhado do que deve ser codificado**, focado exclusivamente no caminho crítico de código:
 
 - **Fases de bootstrap de projeto desacopladas**: Fases de bootstrap de projeto e cenários de testes automatizados são desacoplados e alocados em seus próprios artefatos. A preparação de repositório, scaffolding, arquivos de configuração inicial e setup pertencem à task de bootstrap do backlog e comandos de setup da stack, não ao Nível 3.
-- **Cenários de testes automatizados desacoplados**: Testes automatizados (unitários, integração ou Playwright) são desacoplados e alocados em seus próprios artefatos e suítes. `$test-application` prepara essa cobertura somente quando o usuário inicia um loop de implementação/teste baseado em Draws; fora dele, não é acionada automaticamente. O Nível 3 não documenta cenários de testes, focando puramente no código a ser produzido.
+- **Cenários de testes automatizados desacoplados**: Testes automatizados (unitários, integração ou Playwright) são desacoplados e alocados em seus próprios artefatos e suítes. `$test-loop` prepara essa cobertura somente quando o usuário inicia um loop de implementação/teste baseado em Draws; fora dele, não é acionada automaticamente. O Nível 3 não documenta cenários de testes, focando puramente no código a ser produzido.
 - **Caminho crítico de código**: Cada nó representa uma etapa concreta e necessária da codificação de endpoints, controllers, models, services, validações, persistência e integrações.
 
 ## Proibição de Metadados de Status
@@ -215,7 +215,7 @@ Ao alterar o desenho, registrar:
 looper log "Detalha comportamento do sistema no nível 3" --type implementacao
 ```
 
-Depois da última fase, a árvore fica pronta para o usuário iniciar um loop baseado em Draws. Nesse loop, `$test-application` lê os JSONs diretamente, transforma caminhos implementados em plano transversal e trata folhas não implementadas como escopo ausente. `$implement-backend` e `$implement-frontend` são usadas somente quando o cursor entrega as respectivas tasks de produção.
+Depois da última fase, a árvore fica pronta para o usuário iniciar um loop baseado em Draws. Nesse loop, `$test-loop` lê os JSONs diretamente, transforma caminhos implementados em plano transversal e trata folhas não implementadas como escopo ausente. `$implement-backend` e `$implement-frontend` são usadas somente quando o cursor entrega as respectivas tasks de produção.
 
 ## Regras do ciclo interativo
 

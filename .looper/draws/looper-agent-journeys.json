@@ -108,13 +108,21 @@
     },
     {
       "id": 6,
-      "label": "$test-application",
+      "label": "$test-loop",
       "group": 3,
       "description": "Planeja e implementa testes para fluxos descritos em Draws somente durante o loop de implementação/teste; trata folhas não implementadas como escopo ausente e não altera produção.",
       "code_refs": [
         {
           "file": "src/looper/core.py",
           "symbol": "looper.core.run_tests"
+        }
+      ],
+      "questions": [
+        {
+          "id": 1,
+          "type": "open",
+          "prompt": "Como escolher e repetir os validadores da aplicação?",
+          "answer": "Use `$test-application` para identificar os runners configurados, como Playwright, lint, type-check ou pgTAP. Para Playwright, execute a suíte completa uma vez quando o escopo for geral ou incerto; se falhar enquanto a aplicação não mudou, ajuste e repita somente os casos falhos. Validadores rápidos podem ser executados novamente conforme necessário."
         }
       ]
     },
@@ -177,8 +185,8 @@
         {
           "id": 7,
           "type": "open",
-          "prompt": "Quando usar as skills implement, test-application e draw-*?",
-          "answer": "Use `$implement-frontend`, `$implement-backend` e `$implement-change` somente para tasks ou changes entregues pelo cursor; `$test-application` pertence ao loop de implementação/teste baseado em Draws. Em trabalho comum, atualize diretamente os Draws e convenções necessários e implemente sem abrir backlog. Acione skills `draw-*` quando o pedido ou contexto indicar claramente criação, revisão ou interação arquitetural. Perguntas nos Draws são Q&A documental: responda com evidências e pergunte ao usuário apenas se faltar uma decisão necessária que não possa ser inferida."
+          "prompt": "Quando usar as skills implement, test-loop, test-application e draw-*?",
+          "answer": "Use `$implement-frontend`, `$implement-backend` e `$implement-change` somente para tasks ou changes entregues pelo cursor; `$test-loop` pertence ao loop de implementação/teste baseado em Draws. `$test-application` orienta a execução dos validadores configurados pelo projeto e a política de repetição de Playwright. Em trabalho comum, atualize diretamente os Draws e convenções necessários e implemente sem abrir backlog. Acione skills `draw-*` quando o pedido ou contexto indicar claramente criação, revisão ou interação arquitetural. Perguntas nos Draws são Q&A documental: responda com evidências e pergunte ao usuário apenas se faltar uma decisão necessária que não possa ser inferida."
         }
       ]
     },
@@ -342,7 +350,7 @@
           "id": 9,
           "type": "open",
           "prompt": "Como os Draws acompanham o fluxo de prototipação evolucionária?",
-          "answer": "O protótipo pode começar antes de um Draw completo. Use `$preview-front-end` quando a direção visual precisar de prévia e `$prototype` para construir a interface navegável; conforme as decisões forem aceitas, atualize ou amplie os nós e registre Q&A com fatos observados, sem perguntar ao usuário apenas por existir uma pergunta no Draw. Use `$mock-server` somente se o protótipo precisar simular localmente um contrato de provedor externo; caso contrário, mantenha os dados fake do protótipo. Não transforme esse fluxo em backlog nem invoque skills `implement-*` ou `$test-application`."
+          "answer": "O protótipo pode começar antes de um Draw completo. Use `$preview-front-end` quando a direção visual precisar de prévia e `$prototype` para construir a interface navegável; conforme as decisões forem aceitas, atualize ou amplie os nós e registre Q&A com fatos observados, sem perguntar ao usuário apenas por existir uma pergunta no Draw. Use `$mock-server` somente se o protótipo precisar simular localmente um contrato de provedor externo; caso contrário, mantenha os dados fake do protótipo. Não transforme esse fluxo em backlog nem invoque skills `implement-*` ou `$test-loop`."
         }
       ]
     }
@@ -382,7 +390,7 @@
       "kind": "conditional",
       "condition": 3,
       "label": "se o usuário iniciar um loop de implementação/teste baseado em Draws",
-      "description": "A skill test-application participa somente do loop orientado pelo cursor; manutenção comum do Draw segue diretamente para implementação ou documentação."
+      "description": "A skill test-loop participa somente do loop orientado pelo cursor; manutenção comum do Draw segue diretamente para implementação ou documentação."
     },
     {
       "id": 5,
@@ -391,7 +399,7 @@
       "kind": "conditional",
       "condition": 3,
       "label": "se o usuário iniciar um loop de implementação/teste baseado em Draws",
-      "description": "A skill test-application participa somente do loop orientado pelo cursor; manutenção comum do Draw segue diretamente para implementação ou documentação."
+      "description": "A skill test-loop participa somente do loop orientado pelo cursor; manutenção comum do Draw segue diretamente para implementação ou documentação."
     },
     {
       "id": 6,
@@ -409,7 +417,7 @@
       "kind": "conditional",
       "condition": 3,
       "label": "se o usuário iniciar um loop de implementação/teste baseado em Draws",
-      "description": "A skill test-application participa somente do loop orientado pelo cursor; manutenção comum do Draw segue diretamente para implementação ou documentação."
+      "description": "A skill test-loop participa somente do loop orientado pelo cursor; manutenção comum do Draw segue diretamente para implementação ou documentação."
     },
     {
       "id": 8,
@@ -602,7 +610,7 @@
       "id": 3,
       "label": "Melhoria incremental",
       "title": "Revisar sem explodir escopo",
-      "summary": "A revisão do Draw pode iniciar ou atualizar a especificação; test-application só entra se o usuário iniciar o loop de implementação baseado em Draws.",
+      "summary": "A revisão do Draw pode iniciar ou atualizar a especificação; test-loop só entra se o usuário iniciar o loop de implementação baseado em Draws, enquanto test-application orienta a validação dos runners do projeto.",
       "steps": [
         {
           "node": 5,

@@ -24,7 +24,10 @@ def test_init_is_idempotent_and_installs_codex_agents(tmp_path: Path, monkeypatc
     assert first.exit_code == 0
     assert second.exit_code == 0
     assert (tmp_path / ".looper/config.yaml").exists()
-    assert (tmp_path / ".agents/skills/test-application/SKILL.md").exists()
+    assert (tmp_path / ".agents/skills/test-loop/SKILL.md").exists()
+    application_skill = (tmp_path / ".agents/skills/test-application/SKILL.md").read_text(encoding="utf-8").lower()
+    assert "pgtap" in application_skill
+    assert "uma falha não autoriza repetir casos aprovados" in " ".join(application_skill.split())
     assert (tmp_path / ".agents/skills/script-reuse/SKILL.md").exists()
     assert (tmp_path / ".agents/skills/rsi/SKILL.md").exists()
     rsi_skill = (tmp_path / ".agents/skills/rsi/SKILL.md").read_text(encoding="utf-8")
@@ -117,7 +120,7 @@ def test_init_is_idempotent_and_installs_codex_agents(tmp_path: Path, monkeypatc
     assert "`.looper/design.html`" in system_design
     assert "desktop e mobile" in system_design
     assert "não crie valores ad hoc" in system_design
-    assert "playwright-cli" in (tmp_path / ".agents/skills/test-application/SKILL.md").read_text().lower()
+    assert "playwright-cli" in (tmp_path / ".agents/skills/test-loop/SKILL.md").read_text().lower()
     assert not (tmp_path / ".agents/skills/create-tests/SKILL.md").exists()
     assert not (tmp_path / ".agents/skills/implement/SKILL.md").exists()
     playwright_skill = (tmp_path / ".agents/skills/playwright-testing/SKILL.md").read_text(encoding="utf-8")
@@ -401,7 +404,7 @@ def test_init_accepts_project_directory_argument(tmp_path: Path, monkeypatch):
 
     assert result.exit_code == 0
     assert (tmp_path / "my-project/.looper/config.json").exists()
-    assert (tmp_path / "my-project/.agents/skills/test-application/SKILL.md").exists()
+    assert (tmp_path / "my-project/.agents/skills/test-loop/SKILL.md").exists()
     assert not (tmp_path / ".looper").exists()
 
 
@@ -425,7 +428,7 @@ def test_init_keeps_framework_artifacts_in_looper_and_agent_skills_in_agents(tmp
     init_project(tmp_path)
 
     assert {path.name for path in tmp_path.iterdir()} == {".looper", ".agents", ".gitignore", "AGENTS.md"}
-    assert (tmp_path / ".agents/skills/test-application/SKILL.md").exists()
+    assert (tmp_path / ".agents/skills/test-loop/SKILL.md").exists()
     assert (tmp_path / ".agents/conventions/README.md").exists()
     assert (tmp_path / ".agents/skills/implement-frontend/SKILL.md").exists()
     assert (tmp_path / ".agents/skills/implement-backend/SKILL.md").exists()
@@ -650,6 +653,7 @@ def test_agents_are_loaded_from_markdown_templates():
         "backend-developer",
         "global-design",
         "negative-spec",
+        "test-loop",
         "test-application",
         "draw-interaction",
         "draw-feature",
@@ -675,7 +679,14 @@ def test_agents_are_loaded_from_markdown_templates():
         "static-analysis",
         "subagents",
     }
-    assert "# Test Application" in templates["test-application"].read_text()
+    assert "# Test Loop" in templates["test-loop"].read_text()
+    application_skill = " ".join(templates["test-application"].read_text().lower().split())
+    assert "# test application" in application_skill
+    assert "playwright" in application_skill and "lint" in application_skill and "pgtap" in application_skill
+    assert "uma falha não autoriza repetir casos aprovados" in application_skill
+    assert "validadores rápidos, rode-os novamente quando necessário" in application_skill
+    assert "enquanto a aplicação não mudar" in application_skill
+    assert "rode a suíte playwright completa uma vez" in application_skill
     assert "# Documentation & Conventions" in templates["documentation-conventions"].read_text()
     assert "# Backend Developer" in templates["backend-developer"].read_text()
     assert "# Negative Spec" in templates["negative-spec"].read_text()
@@ -844,7 +855,7 @@ def test_test_and_implement_skills_require_explicit_draw_association_each_loop()
         assert "antes de `backlog complete`" in content
         assert "só pode ser o último comando do loop" in content
 
-    test_content = Path("src/looper/templates/agents/test-application/SKILL.md").read_text(encoding="utf-8").lower()
+    test_content = Path("src/looper/templates/agents/test-loop/SKILL.md").read_text(encoding="utf-8").lower()
     assert "a associação não é automática" in test_content
     assert "cada nó entregue" in test_content
     assert "qualified_name" in test_content
@@ -889,11 +900,11 @@ def test_implementation_and_test_skills_are_limited_to_draw_backlog_loops():
         assert trigger in content
         assert "não leia esta skill para edições comuns" in content or "não implemente uma task normal" in content
 
-    test_skill = " ".join(Path("src/looper/templates/agents/test-application/SKILL.md").read_text(encoding="utf-8").lower().split())
+    test_skill = " ".join(Path("src/looper/templates/agents/test-loop/SKILL.md").read_text(encoding="utf-8").lower().split())
     assert "somente no loop de implementação/teste orientado por draws" in test_skill
     assert "não a use para pedidos comuns e isolados" in test_skill
     assert "pode ser chamada como interação comum" not in test_skill
-    test_metadata = Path("src/looper/templates/agents/test-application/agents/openai.yaml").read_text(encoding="utf-8").lower()
+    test_metadata = Path("src/looper/templates/agents/test-loop/agents/openai.yaml").read_text(encoding="utf-8").lower()
     assert "loop de implementação/teste baseado em draws" in test_metadata
 
     prototype = Path("src/looper/templates/agents/prototype/SKILL.md").read_text(encoding="utf-8").lower()
@@ -913,7 +924,7 @@ def test_implementation_and_test_skills_are_limited_to_draw_backlog_loops():
     assert "roteamento de skills" in installed_instructions
     assert "perguntas nos draws são registros q&a" in installed_instructions
     assert "prototipação evolucionária" in installed_instructions
-    assert "$test-application" in installed_instructions
+    assert "$test-loop" in installed_instructions
     assert "$implement-frontend" in installed_instructions
     assert "$implement-backend" in installed_instructions
     assert "somente no loop de implementação/teste orientado por draws" in installed_instructions
@@ -929,9 +940,12 @@ def test_agent_journey_draw_documents_common_and_prototype_first_routes():
     """
     draw = json.loads(Path(".looper/draws/looper-agent-journeys.json").read_text(encoding="utf-8"))
     nodes = {node["id"]: node for node in draw["nodes"]}
-    assert nodes[6]["label"] == "$test-application"
+    assert nodes[6]["label"] == "$test-loop"
     assert "somente durante o loop" in nodes[6]["description"]
+    assert "$test-application" in nodes[6]["questions"][0]["answer"]
+    assert "pgTAP" in nodes[6]["questions"][0]["answer"]
     assert "$implement-change" in nodes[7]["questions"][-1]["answer"]
+    assert "$test-loop" in nodes[7]["questions"][-1]["answer"]
     assert "$prototype" in nodes[16]["label"]
     assert "$mock-server" in nodes[16]["questions"][0]["answer"]
     assert "sem perguntar ao usuário apenas por existir uma pergunta no Draw" in nodes[16]["questions"][0]["answer"]
@@ -959,7 +973,7 @@ def test_contextual_memory_routes_durable_rules_to_the_right_document():
     assert "tokens" in design
     assert "4.5:1" in design
     assert "prefers-reduced-motion" in design
-    for name in ("test-application", "implement-backend", "implement-frontend"):
+    for name in ("test-loop", "implement-backend", "implement-frontend"):
         skill = Path(f"src/looper/templates/agents/{name}/SKILL.md").read_text(encoding="utf-8").lower()
         assert "memória contextual seletiva" in skill
         assert ".looper/design.html" in skill
@@ -988,7 +1002,7 @@ def test_skills_route_specific_technical_memory_to_conventions():
         "backend-developer",
         "implement-backend",
         "implement-frontend",
-        "test-application",
+        "test-loop",
         "draw-interaction",
         "setup",
         "documentation-conventions",
@@ -1076,6 +1090,9 @@ def test_frontend_dynamic_data_contract_is_published_and_injected(tmp_path: Path
     assert "Contrato de telas dinâmicas" in agent_instructions
     assert "get_mock_fake" in agent_instructions
     assert "sem salvar o símbolo da função de mock" in agent_instructions
+    assert "para playwright, execute a suíte completa uma vez" in agent_instructions.lower()
+    assert "repita somente os casos falhos" in agent_instructions.lower()
+    assert "validadores rápidos podem ser executados novamente" in agent_instructions.lower()
     assert ".agents/conventions/dynamic-screen-data.md" not in agent_instructions
     assert "Contrato de telas dinâmicas" in agent_instructions
 
@@ -1105,7 +1122,7 @@ def test_node_delivery_contract_covers_tests_and_full_implementation():
     Confirma a regra nas skills de testes e de implementação do backlog.
     """
     implement = Path("src/looper/templates/agents/implement-backend/SKILL.md").read_text(encoding="utf-8").lower()
-    create_tests = Path("src/looper/templates/agents/test-application/SKILL.md").read_text(encoding="utf-8").lower()
+    create_tests = Path("src/looper/templates/agents/test-loop/SKILL.md").read_text(encoding="utf-8").lower()
     normalized_implement = " ".join(implement.split())
     normalized_create_tests = " ".join(create_tests.split())
 
@@ -1123,11 +1140,11 @@ def test_loop_skills_honor_disabled_test_phase():
     Mantém o cursor direcionado ao loop de implementação.
     """
     implement = Path("src/looper/templates/agents/implement-backend/SKILL.md").read_text(encoding="utf-8").lower()
-    create_tests = Path("src/looper/templates/agents/test-application/SKILL.md").read_text(encoding="utf-8").lower()
+    create_tests = Path("src/looper/templates/agents/test-loop/SKILL.md").read_text(encoding="utf-8").lower()
     for content in (implement, create_tests):
         assert "test_loop_enabled: false" in content
         assert "loop de implementação" in content or "loop somente de implementação" in content
-    assert "$test-application" in implement
+    assert "$test-loop" in implement
 
 
 def test_draw_system_level_three_medium_level_and_code_tasks():
@@ -1311,7 +1328,7 @@ def test_draw_improve_skill_is_incremental_and_hands_off_through_feature():
         "já está bom",
         "um ciclo",
         "revisão",
-        "$test-application",
+        "$test-loop",
         "$implement-backend",
         "looper draw diff",
         "somente alterações em `.looper/draws/*.json`",
@@ -1408,7 +1425,7 @@ def test_feature_and_implement_skills_honor_draw_system_boundaries():
     """Impede que testes ou produção ignorem a árvore de desenhos do sistema.
     Confirma leitura de pais, filhos, referências e folhas não implementadas.
     """
-    for name in ("test-application", "implement-backend", "implement-frontend", "setup", "static-analysis"):
+    for name in ("test-loop", "implement-backend", "implement-frontend", "setup", "static-analysis"):
         content = Path(f"src/looper/templates/agents/{name}/SKILL.md").read_text(encoding="utf-8").lower()
         for required in ("draw-system", "parent_draw_ref", "parent_node_id", "root_draw_ref", "fluxo órfão"):
             assert required in content, f"{name} não define {required}"
@@ -1452,7 +1469,7 @@ def test_delivery_agents_define_complete_production_test_contract():
     """
     templates = {template.parent.name: template.read_text(encoding="utf-8").lower() for template in agent_templates()}
 
-    for name in ("setup", "test-application", "implement-backend"):
+    for name in ("setup", "test-loop", "implement-backend"):
         content = templates[name]
         for required in ("teste live", "pgtap", "performance", "segurança", "isolamento", "pentest", "not_executed"):
             assert required in content, f"{name} não define {required}"
@@ -1482,7 +1499,7 @@ def test_readme_documents_codex_skill_invocation():
     """
     readme = Path("README.md").read_text(encoding="utf-8")
 
-    for command in ("$setup", "$test-application", "$draw-feature", "$draw-improve", "$draw-interaction", "$draw-system-level-1", "$draw-system-level-2", "$draw-system-level-3", "$static-analysis", "$implement-frontend", "$implement-backend", "$prototype"):
+    for command in ("$setup", "$test-application", "$test-loop", "$draw-feature", "$draw-improve", "$draw-interaction", "$draw-system-level-1", "$draw-system-level-2", "$draw-system-level-3", "$static-analysis", "$implement-frontend", "$implement-backend", "$prototype"):
         assert command in readme
     assert ".agents/skills/<skill>/SKILL.md" in readme
 
@@ -1491,7 +1508,7 @@ def test_feature_skill_uses_tests_and_draw_json_without_markdown_copies():
     """Mantém testes e desenhos como fontes diretas da especificação da feature.
     Impede que a skill volte a criar request.md ou scenarios.md como cópias intermediárias.
     """
-    content = (Path("src/looper/templates/agents/test-application/SKILL.md")).read_text(encoding="utf-8")
+    content = (Path("src/looper/templates/agents/test-loop/SKILL.md")).read_text(encoding="utf-8")
 
     assert ".looper/draws/<draw-id>.json" in content
     assert "request.md" not in content
@@ -1654,7 +1671,7 @@ def test_playwright_testing_strict_validator_rules(tmp_path: Path):
     assert "isoladamente antes da suíte" in playwright_skill
     assert "identifique quais outros testes podem ter sido afetados" in playwright_skill
 
-    test_app_skill = (tmp_path / ".agents/skills/test-application/SKILL.md").read_text(encoding="utf-8")
+    test_app_skill = (tmp_path / ".agents/skills/test-loop/SKILL.md").read_text(encoding="utf-8")
     assert "Validador Rigoroso" in test_app_skill
     assert "Proibição de Bypass de Dados" in test_app_skill
     assert "Exceção Única para Seeds de Acesso" in test_app_skill

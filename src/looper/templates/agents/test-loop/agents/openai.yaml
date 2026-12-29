@@ -1,0 +1,6 @@
+interface:
+  display_name: "Test Loop"
+  short_description: "Planeja testes no loop de implementação baseado em Draws"
+  default_prompt: "Use $test-loop no loop de implementação/teste baseado em Draws."
+policy:
+  allow_implicit_invocation: true

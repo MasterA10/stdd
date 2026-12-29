@@ -96,7 +96,7 @@ Se houver alteração, registre:
 looper log "Cria arquitetura do sistema no nível 1" --type implementacao
 ```
 
-Ao concluir, informe raiz, escolhas macro, símbolos resolvidos ou pendentes, perguntas, arquivos alterados e o comando de revisão visual. Se o usuário iniciar um loop de implementação/teste baseado em Draws, `$test-application` lê a árvore dentro desse loop; a aprovação para seguir a níveis seguintes, por si só, não inicia essa skill.
+Ao concluir, informe raiz, escolhas macro, símbolos resolvidos ou pendentes, perguntas, arquivos alterados e o comando de revisão visual. Se o usuário iniciar um loop de implementação/teste baseado em Draws, `$test-loop` lê a árvore dentro desse loop; a aprovação para seguir a níveis seguintes, por si só, não inicia essa skill.
 
 ## Regras do ciclo interativo
 

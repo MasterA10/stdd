@@ -4944,6 +4944,8 @@ src/looper/templates/agents/system-design/open-design/skills/writing-guidelines/
 src/looper/templates/agents/system-design/open-design/skills/youtube-clipper/SKILL-secondary.md
 src/looper/templates/agents/test-application/SKILL.md
 src/looper/templates/agents/test-application/agents/openai.yaml
+src/looper/templates/agents/test-loop/SKILL.md
+src/looper/templates/agents/test-loop/agents/openai.yaml
 src/looper/templates/conventions/README.md
 src/looper/templates/draw/draw.html
 src/looper/templates/draw/example.json

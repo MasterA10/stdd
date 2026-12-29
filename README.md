@@ -100,11 +100,12 @@ e não altera dependências vendorizadas, caches ou arquivos de segredo `.env`.
 
 ## Usar as skills no Codex
 
-Depois de inicializar o projeto, abra o Codex dentro do repositório. As skills ficam em `.agents/skills/<skill>/SKILL.md` e podem ser chamadas diretamente pelo nome, no formato de skills do Codex. A skill `$test-application` atende interações comuns e lê o Draw completo para propor e implementar uma suíte transversal, usando `playwright-cli`/Playwright e testes reais de persistência quando aplicáveis. `$implement-frontend` e `$implement-backend` continuam exclusivos dos loops de implementação do backlog.
+Depois de inicializar o projeto, abra o Codex dentro do repositório. As skills ficam em `.agents/skills/<skill>/SKILL.md` e podem ser chamadas diretamente pelo nome, no formato de skills do Codex. `$test-application` orienta Playwright, lint, type-check, pgTAP e outros validadores configurados no projeto. Para Playwright, não repita casos aprovados enquanto a aplicação não mudar; os validadores rápidos podem ser executados novamente conforme necessário. `$test-loop` lê os Draws e planeja cobertura transversal somente no loop de implementação/teste baseado em Draws. `$implement-frontend` e `$implement-backend` continuam exclusivos dos loops de implementação do backlog.
 
 ```text
 $setup Detecte a stack deste repositório e configure os runners sem instalar dependências.
-$test-application Leia o fluxo completo, proponha um plano de testes, peça aprovação e implemente a suíte aprovada.
+$test-application Valide esta mudança com os runners deste projeto e não repita casos aprovados.
+$test-loop Leia o fluxo completo, proponha um plano de testes, peça aprovação e implemente a suíte aprovada.
 $draw-feature Desenhe o fluxo de autenticação, incluindo falhas e subfluxos.
 $draw-improve Revise o desenho atual e acrescente somente o próximo detalhe arquitetural relevante.
 $draw-interaction Investigue marcações do Draw; responda perguntas e execute tarefas na codebase.
@@ -128,6 +129,7 @@ Também é possível chamar a skill sem instrução adicional quando o objetivo 
 ```text
 $setup
 $test-application
+$test-loop
 $draw-improve
 $draw-interaction
 $documentation-conventions
@@ -140,7 +142,7 @@ O agente deve ler o `SKILL.md` correspondente antes de agir. A skill define o co
 
 ```text
 $setup
-$test-application Proponha e implemente a cobertura completa do fluxo, incluindo navegação, Playwright e persistência quando aplicável.
+$test-loop Proponha e implemente a cobertura completa do fluxo, incluindo navegação, Playwright e persistência quando aplicável.
 $draw-system-level-1 Modele a arquitetura macro do sistema.
 $draw-system-level-2 Modele as jornadas por papel — separando cliente, administrador e permissões.
 $documentation-conventions Valide contratos técnicos, consulte documentação oficial e estabeleça convenções antes do Nível 3.

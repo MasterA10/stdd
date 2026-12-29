@@ -1,6 +1,6 @@
 interface:
   display_name: "Test Application"
-  short_description: "Testa fluxos baseados em Draws no loop de implementação"
-  default_prompt: "Use $test-application no loop de implementação/teste baseado em Draws."
+  short_description: "Valida o app com runners locais sem repetir Playwright aprovado"
+  default_prompt: "Use $test-application para executar as validações configuradas neste projeto e tratar falhas sem repetir casos aprovados."
 policy:
   allow_implicit_invocation: true

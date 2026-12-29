@@ -126,13 +126,13 @@ Perguntas marcadas com `@looper` pertencem exclusivamente ao `$draw-interaction`
 
 O desenho não autoriza alteração direta de produção.
 
-- A melhoria documental não inicia automaticamente testes ou implementação. Use `$test-application` somente se o usuário iniciar um loop de implementação/teste baseado em Draws; nesse loop, ela lê o Draw aprovado e prepara a cobertura.
+- A melhoria documental não inicia automaticamente testes ou implementação. Use `$test-loop` somente se o usuário iniciar um loop de implementação/teste baseado em Draws; nesse loop, ela lê o Draw aprovado e prepara a cobertura.
 - `$implement-backend`, `$implement-frontend` e `$implement-change` pertencem exclusivamente aos loops específicos entregues pelo cursor; uma mudança comum continua sendo implementada diretamente após atualizar o Draw.
 - Quando o loop de implementação/teste estiver ativo, não pular a etapa de testes nem tratar Draw aprovado como teste aprovado.
 
 ## Regras do ciclo interativo
 
-Uma melhoria pode, quando autorizada e comprovada, criar ou alterar nós, conexões, grupos e referências no ponto arquitetural correto; não fica limitada a perguntas. Erros são condicionais (`se`/`ou`), validações antecedem efeitos e funcionalidades planejadas permanecem terminais no grupo `Não implementado`. Após aplicar, registre a alteração com `looper log`; encaminhe para `$test-application` somente se o usuário iniciar um loop de implementação/teste baseado em Draws.
+Uma melhoria pode, quando autorizada e comprovada, criar ou alterar nós, conexões, grupos e referências no ponto arquitetural correto; não fica limitada a perguntas. Erros são condicionais (`se`/`ou`), validações antecedem efeitos e funcionalidades planejadas permanecem terminais no grupo `Não implementado`. Após aplicar, registre a alteração com `looper log`; encaminhe para `$test-loop` somente se o usuário iniciar um loop de implementação/teste baseado em Draws.
 
 ## Encerramento
 
@@ -144,4 +144,4 @@ Informar:
 - nós, relações, grupos ou subdesenhos adicionados/alterados, quando houver aplicação;
 - o que ficou deliberadamente fora;
 - comando ou URL para revisão visual;
-- próxima opção: responder a sessão, revisar manualmente, chamar `$draw-improve` novamente ou iniciar um loop de implementação baseado em Draws (que usará `$test-application` dentro desse loop).
+- próxima opção: responder a sessão, revisar manualmente, chamar `$draw-improve` novamente ou iniciar um loop de implementação baseado em Draws (que usará `$test-loop` dentro desse loop).
